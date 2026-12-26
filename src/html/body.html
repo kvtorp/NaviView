@@ -13,13 +13,17 @@
     <section class="files">
         <div class="actions">
             <h2>Files</h2>
-            <button data-bind="visible: fromDevice, click: loadFiles, disable: busy">Read the list</button>
-            <label class="button" data-bind="css: { disabled: busy }">Read a folder
-                <input type="file" webkitdirectory multiple data-bind="event: { change: folderChosen }, disable: busy">
-            </label>
-            <button data-bind="click: checkAll, disable: busy() || files().length === 0">Check every file</button>
+            <button data-bind="click: loadFiles, disable: busy">Read the list</button>
+            <button data-bind="click: checkNavigation, disable: busy">Check the navigation files</button>
+            <button data-bind="click: checkBackground, disable: busy">Check the background files</button>
         </div>
-        <p class="summary" data-bind="visible: files().length, text: summary"></p>
+        <p class="summary" data-bind="visible: summary, text: summary"></p>
+        <!-- ko if: problems().length -->
+        <h3>Damaged</h3>
+        <ul class="problems" data-bind="foreach: problems">
+            <li data-bind="text: reason || label + ': see the device log'"></li>
+        </ul>
+        <!-- /ko -->
         <table data-bind="visible: files().length">
             <thead><tr><th>File</th><th class="number">Bytes</th><th>Check</th></tr></thead>
             <tbody data-bind="foreach: files">
@@ -34,37 +38,14 @@
 
     <section class="detail" data-bind="with: selected">
         <h2 data-bind="text: path"></h2>
-        <!-- ko if: result -->
-        <p data-bind="text: description"></p>
-        <ul class="problems" data-bind="foreach: result().problems">
-            <li data-bind="text: $data"></li>
-        </ul>
-        <!-- ko if: result().header -->
-        <h3>Header</h3>
-        <table class="fields">
-            <tbody data-bind="foreach: headerFields">
-                <tr><th data-bind="text: name"></th><td data-bind="text: value"></td></tr>
-            </tbody>
-        </table>
+        <p data-bind="text: size + ' bytes'"></p>
+        <!-- ko if: check -->
+        <p><span data-bind="text: check().label"></span>: <span data-bind="text: state, css: stateClass"></span></p>
+        <p class="problems" data-bind="visible: check().reason, text: check().reason"></p>
         <!-- /ko -->
-        <!-- ko if: recordColumns().length -->
-        <h3 data-bind="text: recordsHeading"></h3>
-        <div class="scroll">
-            <table class="records">
-                <thead><tr><th>Slot</th><!-- ko foreach: recordColumns --><th data-bind="text: $data"></th><!-- /ko --></tr></thead>
-                <tbody data-bind="foreach: shownRecords">
-                    <tr data-bind="css: { bad: !ok }">
-                        <td data-bind="text: slot"></td>
-                        <!-- ko foreach: cells --><td data-bind="text: $data"></td><!-- /ko -->
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <button data-bind="visible: moreRecords, click: showMore">More records</button>
-        <!-- /ko -->
-        <!-- /ko -->
-        <p data-bind="visible: !result()">Not read yet: click Check, or Check every file.</p>
-        <button data-bind="click: $root.checkSelected, disable: $root.busy">Check</button>
+        <p data-bind="visible: !check()">Not reached by the device's file check: the check covers the files the
+            navigation needs, and the background's collections.</p>
+        <a class="button" data-bind="attr: { href: '/files' + path, download: path.split('/').pop() }">Download</a>
         <!-- ko if: textual -->
         <button data-bind="click: $root.showText, disable: $root.busy">Show the text</button>
         <pre class="text" data-bind="visible: text, text: text"></pre>
@@ -75,7 +56,7 @@
 <main class="single deviation" data-bind="visible: view() === 'deviation', with: deviation">
     <div class="actions noprint">
         <h2>Deviation card</h2>
-        <button data-bind="visible: fromDevice, click: load, disable: busy">Read it again</button>
+        <button data-bind="click: load, disable: busy">Read it again</button>
         <button data-bind="click: print, enable: card">Print</button>
     </div>
     <p class="status-line" data-bind="visible: status, text: status"></p>
@@ -127,12 +108,10 @@
 
 <main class="single licences" data-bind="visible: view() === 'licences', with: licences">
     <h2>Licences</h2>
-    <p data-bind="visible: !hasFirmware">This page was built without the firmware's licences: they are in NaviPuter's
-        licenses folder.</p>
-    <div class="readme" data-bind="visible: hasFirmware, html: readmeHtml, click: readmeClicked"></div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <div class="readme" data-bind="html: readmeHtml, click: readmeClicked"></div>
     <h3>The card's</h3>
-    <p data-bind="visible: !cardTexts().length">The card's licences are read from its files: read the list, or a
-        folder, in Files.</p>
+    <p data-bind="visible: !cardTexts().length">The card's licences are among its files: read the list in Files.</p>
     <ul data-bind="foreach: cardTexts">
         <li><a href="#" data-bind="text: path, click: $parent.showCard"></a></li>
     </ul>

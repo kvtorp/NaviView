@@ -1,117 +1,52 @@
 /*
- * NaviView's page: the files on the device, each read and checked here (navi_files.js), its header and records shown.
- * Two ways to the files: from the device, the page's own server, over its WiFi; or from a folder the browser is
- * given, such as the navi folder of a card in a card reader, the page opened from the copy the device keeps there
- * (naviview.html), with no device at all.
+ * NaviView's page: what the device knows, shown where its small screen cannot show it. The device works everything
+ * out with its own code and answers in JSON; the page computes nothing the device can (the user, 2026-12-26). The
+ * files: the list, the device's file check streamed file by file, a file's bytes or text on request.
  */
 
 (function () {
-    const PAGE_RECORDS = 100;
-    // The pauses before a file is fetched again: WiFi, or the laptop's view of it, may drop for a while, as Windows
-    // does soon after joining a network without the internet (2026-12-26)
-    const RETRY_MS = [5000, 20000];
-    // The data files, by name; anything else on the card, a licence or a log, is not read by the definitions
-    const DATA_FILE = /\.(bin|idx)$/;
     // Text the page shows as it is, such as the card's licences and the device's log
     const TEXT_FILE = /\.(txt|md|csv)$/;
     // The most of a text shown: a collection's CSV runs to megabytes
     const TEXT_SHOWN = 200000;
-    // Opened from a file, as from the card, there is no device to ask
-    const fromDevice = location.protocol !== "file:";
 
-    function show(value) {
-        if (Array.isArray(value)) {
-            return value.length > 6 ? "[" + value.length + " values]" : "[" + value.map(show).join(", ") + "]";
-        }
-
-        if (typeof value === "number" && !Number.isInteger(value)) {
-            return String(Number(value.toPrecision(10)));
-        }
-
-        return String(value);
-    }
-
-    // A file of the device, or of a folder chosen, its File then given
-    function FileEntry(path, size, file) {
+    function FileEntry(path, size) {
         const self = this;
         self.path = path;
-        self.file = file || null;
+        self.size = size;
         self.textual = TEXT_FILE.test(path);
         self.text = ko.observable("");
-        self.size = size;
-        self.result = ko.observable(null);
-        self.failed = ko.observable("");
-        self.shown = ko.observable(PAGE_RECORDS);
+        // The device's file check's word on it, when a check has reached it: { label, verdict, reason }
+        self.check = ko.observable(null);
 
         self.state = ko.pureComputed(function () {
-            const r = self.result();
-            return self.failed() ? self.failed() : !r ? "not read" : r.problems.length ? "DAMAGED" :
-                r.uncheckable ? "not checked here" : "sound";
+            const c = self.check();
+            return !c ? "" : c.verdict === "bad" ? "DAMAGED" : c.verdict;
         });
 
         self.stateClass = ko.pureComputed(function () {
-            const r = self.result();
-            return self.failed() || (r && r.problems.length) ? "damaged" : !r || r.uncheckable ? "unread" : "sound";
+            const c = self.check();
+            return !c ? "unread" : c.verdict === "bad" ? "damaged" : c.verdict === "sound" ? "sound" : "unread";
         });
+    }
 
-        self.description = ko.pureComputed(function () {
-            const r = self.result();
+    // A response's body as lines of JSON as they come, each given to take
+    function readLines(response, take) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let held = "";
 
-            if (r && r.uncheckable) {
-                return r.uncheckable;
-            }
-
-            if (!r || !r.type) {
-                return "";
-            }
-
-            const c = r.counts;
-            return r.type.name + " (type " + r.type.id + ", " + r.type.storage + "), " + c.records + " records: " +
-                c.sound + " sound" + (c.damaged ? ", " + c.damaged + " damaged" : "") +
-                (c.misplaced ? ", " + c.misplaced + " misplaced" : "") + (c.beyond ? ", " + c.beyond + " beyond" : "");
-        });
-
-        self.headerFields = ko.pureComputed(function () {
-            const r = self.result();
-            return r && r.header ? r.format.header.fields.map(function (f) {
-                return { name: f.name + (f.unit ? " (" + f.unit + ")" : ""), value: show(r.header[f.name]) };
-            }) : [];
-        });
-
-        self.recordColumns = ko.pureComputed(function () {
-            const r = self.result();
-            return r && r.format && r.records.length ? r.format.record.fields.map(function (f) { return f.name; }) : [];
-        });
-
-        self.recordsHeading = ko.pureComputed(function () {
-            const r = self.result();
-            return "Records, " + Math.min(self.shown(), r.records.length) + " of " + r.records.length;
-        });
-
-        self.shownRecords = ko.pureComputed(function () {
-            const r = self.result();
-            return r.records.slice(0, self.shown()).map(function (e) {
-                const ok = e.sound && e.belongsAt === e.slot && !e.beyond;
-                const cells = e.fields ? r.format.record.fields.map(function (f) { return show(e.fields[f.name]); }) :
-                    ["checksum does not check"];
-
-                if (e.fields && e.belongsAt !== e.slot) {
-                    cells.push("belongs at " + e.belongsAt);
-                } else if (e.beyond) {
-                    cells.push(e.beyond + " beyond its bound");
-                }
-
-                return { slot: e.slot, ok: ok, cells: cells };
+        function next() {
+            return reader.read().then(function (piece) {
+                held += decoder.decode(piece.value || new Uint8Array(0), { stream: !piece.done });
+                const lines = held.split("\n");
+                held = piece.done ? "" : lines.pop();
+                lines.filter(function (l) { return l.trim(); }).forEach(function (l) { take(JSON.parse(l)); });
+                return piece.done ? null : next();
             });
-        });
+        }
 
-        self.moreRecords = ko.pureComputed(function () {
-            return self.result() && self.result().records.length > self.shown();
-        });
-
-        self.showMore = function () {
-            self.shown(self.shown() + PAGE_RECORDS);
-        };
+        return next();
     }
 
     function ViewModel() {
@@ -121,18 +56,25 @@
         self.busy = ko.observable(false);
         self.status = ko.observable("");
         self.night = ko.observable(localStorage.getItem("naviview-night") === "1");
-        self.footer = "NaviView, the files read by NaviFication " + (NAVI_DEFINITIONS.revision || "(no commit)");
+        self.footer = "NaviView: every answer the device's own";
+        // The last check's reports in the order the device gave them, and its last line
+        self.reports = ko.observableArray([]);
+        self.checkDone = ko.observable(null);
+
+        self.problems = ko.pureComputed(function () {
+            return self.reports().filter(function (r) { return r.verdict === "bad"; });
+        });
 
         self.summary = ko.pureComputed(function () {
-            const all = self.files();
-            // Damaged, sound, not read, and not checked here, each its own: a file that did not come is not damaged
-            const failed = all.filter(function (f) { return f.failed(); });
-            const other = all.filter(function (f) { return !f.failed() && f.result() && f.result().uncheckable; });
-            const checked = all.filter(function (f) { return !f.failed() && f.result() && !f.result().uncheckable; });
-            const bad = checked.filter(function (f) { return f.result().problems.length; });
-            return all.length + " files, " + checked.length + " checked" + (bad.length ? ", " + bad.length +
-                " DAMAGED" : checked.length ? ", all sound" : "") + (failed.length ? "; " + failed.length +
-                " NOT read" : "") + (other.length ? "; " + other.length + " not checked here" : "");
+            const d = self.checkDone();
+
+            if (!d) {
+                return self.files().length ? self.files().length + " files" : "";
+            }
+
+            return "The " + d.files + " files checked in " + Math.round(d.ms / 1000) + " s: " + d.sound + " sound" +
+                (d.absent ? ", " + d.absent + " absent, as allowed" : "") + (d.bad ? ", " + d.bad + " DAMAGED" : "") +
+                (d.marked ? ". Damaged copies are marked: repair them on the device, Device > Health > File repair" : "");
         });
 
         self.toggleNight = function () {
@@ -144,13 +86,11 @@
             self.selected(entry);
         };
 
-        self.fromDevice = fromDevice;
-
         // The views: the files, the deviation card, the licences
         self.views = [{ key: "files", title: "Files" }, { key: "deviation", title: "Deviation card" },
             { key: "licences", title: "Licences" }];
         self.view = ko.observable("files");
-        self.deviation = new NaviDeviation.Model(fromDevice);
+        self.deviation = new NaviDeviation.Model();
         self.licences = new NaviLicences.Model(self.files, readText);
 
         self.show = function (view) {
@@ -159,7 +99,20 @@
             if (view.key === "deviation" && !self.deviation.card() && !self.deviation.busy()) {
                 self.deviation.load();
             }
+
+            if (view.key === "licences") {
+                self.licences.load();
+            }
         };
+
+        function readText(entry) {
+            return fetch("/files" + entry.path).then(function (response) {
+                if (!response.ok) {
+                    throw new Error("the device answered " + response.status);
+                }
+                return response.text();
+            });
+        }
 
         self.showText = function (entry) {
             entry.text("Reading");
@@ -171,25 +124,11 @@
             });
         };
 
-        // The files of a folder chosen: every file in it and in its folders, by its path from the folder's parent,
-        // /navi/1/stars.bin for the card's navi folder
-        self.folderChosen = function (model, event) {
-            const chosen = Array.prototype.slice.call(event.target.files);
-            const entries = chosen.map(function (f) {
-                return new FileEntry("/" + (f.webkitRelativePath || f.name), f.size, f);
-            }).sort(function (a, b) { return a.path < b.path ? -1 : 1; });
-
-            self.files(entries);
-            self.selected(null);
-            self.status(entries.length + " files in the folder chosen");
-            event.target.value = "";
-        };
-
         self.loadFiles = function () {
             self.busy(true);
             self.status("Reading the list of files");
 
-            fetch("/api/files").then(function (response) {
+            return fetch("/api/files").then(function (response) {
                 if (!response.ok) {
                     throw new Error("the device answered " + response.status);
                 }
@@ -206,87 +145,53 @@
             });
         };
 
-        // A file fetched whole: a short answer is a failed one, as the device cuts it on a read error, or where the
-        // browser stopped taking it. A failed fetch, or a short one, is tried once more after a pause, as WiFi may
-        // drop for a while; an answer other than 200 is not
-        function fetchFile(entry, tries) {
-            return fetch("/files" + entry.path).then(function (response) {
+        // The device's file check, each file's verdict shown as it comes; the device answers nothing else meanwhile
+        function check(which) {
+            const byPath = {};
+            self.files().forEach(function (f) { f.check(null); byPath[f.path] = f; });
+            self.reports([]);
+            self.checkDone(null);
+            self.busy(true);
+            self.status("The device is checking the " + which + " files");
+
+            return fetch("/api/check?files=" + which).then(function (response) {
                 if (!response.ok) {
-                    const refused = new Error("the device answered " + response.status);
-                    refused.final = true;
-                    throw refused;
+                    throw new Error("the device answered " + response.status);
                 }
-                return response.arrayBuffer();
-            }).then(function (buffer) {
-                if (entry.size >= 0 && buffer.byteLength !== entry.size) {
-                    throw new Error(buffer.byteLength + " of " + entry.size + " bytes came");
-                }
-                return buffer;
-            }).catch(function (problem) {
-                if (tries >= RETRY_MS.length || problem.final) {
-                    throw problem;
-                }
-                return new Promise(function (resolve) { setTimeout(resolve, RETRY_MS[tries]); }).then(function () {
-                    return fetchFile(entry, tries + 1);
+
+                return readLines(response, function (line) {
+                    if (line.done) {
+                        self.checkDone(line);
+                    } else if (line.progress) {
+                        self.status("Checking " + line.progress + ", copy " + line.copy + ": " +
+                            Math.round(100 * line.done / Math.max(1, line.total)) + " %");
+                    } else {
+                        self.reports.push(line);
+                        self.status("Checked " + line.label);
+                        if (byPath[line.path]) {
+                            byPath[line.path].check(line);
+                        }
+                    }
                 });
-            });
-        }
-
-        // A file as text, from the folder chosen or the device, as UTF-8
-        function readText(entry) {
-            return fileBytes(entry).then(function (buffer) { return new TextDecoder("utf-8").decode(buffer); });
-        }
-
-        // A file's bytes: from the folder chosen, or from the device
-        function fileBytes(entry) {
-            return entry.file ? entry.file.arrayBuffer() : fetchFile(entry, 0);
-        }
-
-        function check(entry) {
-            if (!DATA_FILE.test(entry.path)) {
-                entry.failed("");
-                entry.result({ uncheckable: "Not a data file: only .bin and .idx files are read by the definitions",
-                    problems: [], records: [], type: null, header: null });
-                return Promise.resolve();
-            }
-
-            return fileBytes(entry).then(function (buffer) {
-                entry.failed("");
-                entry.result(NaviFiles.read(buffer));
+            }).then(function () {
+                self.status(self.checkDone() ? "The check is done" : "The check ended without its last line");
             }).catch(function (problem) {
-                entry.failed("NOT read: " + problem.message);
-            });
-        }
-
-        self.checkSelected = function () {
-            const entry = self.selected();
-            self.busy(true);
-            check(entry).finally(function () { self.busy(false); });
-        };
-
-        // One at a time: the device answers one request at a time
-        self.checkAll = function () {
-            const all = self.files();
-            self.busy(true);
-
-            all.reduce(function (chain, entry, n) {
-                return chain.then(function () {
-                    self.status("Checking " + (n + 1) + " of " + all.length + ": " + entry.path);
-                    return check(entry);
-                });
-            }, Promise.resolve()).then(function () {
-                self.status("Every file checked");
+                self.status("The check could not be read: " + problem.message);
             }).finally(function () {
                 self.busy(false);
             });
+        }
+
+        self.checkNavigation = function () {
+            check("navigation");
+        };
+
+        self.checkBackground = function () {
+            check("background");
         };
     }
 
     const model = new ViewModel();
     ko.applyBindings(model);
-    if (fromDevice) {
-        model.loadFiles();
-    } else {
-        model.status("Opened from a file: choose the card's navi folder to check its files");
-    }
+    model.loadFiles();
 })();

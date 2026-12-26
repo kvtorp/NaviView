@@ -3,9 +3,7 @@ src/html/head.html
 src/css/style.css
 src/html/body.html
 lib/knockout-3.5.1.js
-src/generated/definitions.js
 src/generated/licences.js
-src/js/navi_files.js
 src/js/deviation.js
 src/js/licences.js
 src/js/app.js

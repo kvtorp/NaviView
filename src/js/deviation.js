@@ -93,13 +93,11 @@ const NaviDeviation = (function () {
         return parts.join("");
     }
 
-    function Model(fromDevice) {
+    function Model() {
         const self = this;
         self.card = ko.observable(null);
-        self.status = ko.observable(fromDevice ? "" : "The deviation card is worked out by the device: open this " +
-            "page from the device's web view");
+        self.status = ko.observable("");
         self.busy = ko.observable(false);
-        self.fromDevice = fromDevice;
 
         self.fit = ko.pureComputed(function () {
             const c = self.card();
@@ -158,10 +156,6 @@ const NaviDeviation = (function () {
         });
 
         self.load = function () {
-            if (!fromDevice) {
-                return;
-            }
-
             self.busy(true);
             self.status("Asking the device");
 
