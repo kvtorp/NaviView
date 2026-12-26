@@ -124,12 +124,15 @@ const NaviFiles = (function () {
      *   records              each { slot, fields, sound, belongsAt, beyond }: fields null where the checksum fails
      *   counts               { records, sound, damaged, misplaced, beyond, trailing }
      *   problems             what is wrong, each a sentence; none for a sound file
+     *   uncheckable          why the file cannot be checked here, a sentence, or null: a type whose layout is the
+     *                        firmware's alone, not shared in NaviFication, is neither sound nor damaged
      */
     function read(buffer) {
         const bytes = new Uint8Array(buffer);
         const view = new DataView(buffer);
         const result = { type: null, format: null, header: null, headerSound: false, records: [],
-            counts: { records: 0, sound: 0, damaged: 0, misplaced: 0, beyond: 0, trailing: 0 }, problems: [] };
+            counts: { records: 0, sound: 0, damaged: 0, misplaced: 0, beyond: 0, trailing: 0 }, problems: [],
+            uncheckable: null };
 
         if (bytes.length === 0) {
             result.problems.push("The file is empty");
@@ -141,13 +144,14 @@ const NaviFiles = (function () {
         result.format = found.format || null;
 
         if (!result.type) {
-            result.problems.push("File type " + bytes[0] + " is not one NaviFication " + NAVI_DEFINITIONS.revision +
-                " knows");
+            result.uncheckable = "File type " + bytes[0] + " is not one NaviFication " + NAVI_DEFINITIONS.revision +
+                " knows: one of the device's own, or its first byte damaged";
             return result;
         }
 
         if (!result.format) {
-            result.problems.push("File type " + result.type.name + " has no shared format to read it by");
+            result.uncheckable = "File type " + result.type.name + " has no shared format to read it by: its layout " +
+                "is the device's own";
             return result;
         }
 

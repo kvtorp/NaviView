@@ -30,7 +30,7 @@ function readFile(encoded, damage) {
     for (let i = 0; i < bytes.length; i++) { bytes[i] = parseInt(encoded.substr(2 * i, 2), 16); }
     const r = NaviFiles.read(bytes.buffer);
     return JSON.stringify({ type: r.type ? r.type.name : null, format: r.format ? true : false,
-        header: r.header, headerSound: r.headerSound, counts: r.counts, problems: r.problems,
+        header: r.header, headerSound: r.headerSound, counts: r.counts, problems: r.problems, uncheckable: r.uncheckable,
         records: r.records.slice(0, 50).map(function (e) { return e.fields; }) });
 }
 """
@@ -83,8 +83,11 @@ def test_file(context, definitions, path):
     name = os.path.relpath(path)
     result = read(context, data)
 
+    # A file of the device's own layout cannot be checked here, and must not be called damaged for it
     if not result["format"]:
-        print(f"skip {name}: {result['problems'][0] if result['problems'] else 'no format'}")
+        check(result["uncheckable"] and not result["problems"],
+              f"{name}: no format, yet {result['problems']} and not marked uncheckable")
+        print(f"skip {name}: {result['uncheckable']}")
         return
 
     check(not result["problems"], f"{name}: read sound, but {result['problems']}")

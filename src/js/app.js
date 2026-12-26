@@ -6,6 +6,7 @@
 
 (function () {
     const PAGE_RECORDS = 100;
+    const RETRY_MS = 3000;
     const device = new URLSearchParams(location.search).get("device") || "";
 
     function show(value) {
@@ -30,16 +31,21 @@
 
         self.state = ko.pureComputed(function () {
             const r = self.result();
-            return self.failed() ? self.failed() : !r ? "not read" : r.problems.length ? "DAMAGED" : "sound";
+            return self.failed() ? self.failed() : !r ? "not read" : r.problems.length ? "DAMAGED" :
+                r.uncheckable ? "not checked here" : "sound";
         });
 
         self.stateClass = ko.pureComputed(function () {
             const r = self.result();
-            return self.failed() || (r && r.problems.length) ? "damaged" : r ? "sound" : "unread";
+            return self.failed() || (r && r.problems.length) ? "damaged" : !r || r.uncheckable ? "unread" : "sound";
         });
 
         self.description = ko.pureComputed(function () {
             const r = self.result();
+
+            if (r && r.uncheckable) {
+                return r.uncheckable;
+            }
 
             if (!r || !r.type) {
                 return "";
@@ -107,8 +113,11 @@
             const all = self.files();
             const read = all.filter(function (f) { return f.result() || f.failed(); });
             const bad = read.filter(function (f) { return f.stateClass() === "damaged"; });
-            return all.length + " files, " + read.length + " checked" + (bad.length ? ", " + bad.length + " DAMAGED" :
-                read.length ? ", all sound" : "");
+            const other = read.filter(function (f) { return f.result() && f.result().uncheckable; });
+            const checked = read.length - other.length;
+            return all.length + " files, " + checked + " checked" + (bad.length ? ", " + bad.length + " DAMAGED" :
+                checked ? ", all sound" : "") + (other.length ? "; " + other.length + " the device's own, not " +
+                "checked here" : "");
         });
 
         self.toggleNight = function () {
@@ -141,9 +150,21 @@
             });
         };
 
-        // A file fetched whole, then read; a short answer is a failed one, as the device cuts it on a read error
+        // A file fetched whole, then read; a short answer is a failed one, as the device cuts it on a read error. A
+        // fetch that fails is tried once more after a pause, as WiFi may drop for a moment
+        function fetchFile(entry, tries) {
+            return fetch(device + "/files" + entry.path).catch(function (problem) {
+                if (tries <= 1) {
+                    throw problem;
+                }
+                return new Promise(function (resolve) { setTimeout(resolve, RETRY_MS); }).then(function () {
+                    return fetchFile(entry, tries - 1);
+                });
+            });
+        }
+
         function check(entry) {
-            return fetch(device + "/files" + entry.path).then(function (response) {
+            return fetchFile(entry, 2).then(function (response) {
                 if (!response.ok) {
                     throw new Error("the device answered " + response.status);
                 }
