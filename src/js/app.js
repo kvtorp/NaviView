@@ -6,7 +6,11 @@
 
 (function () {
     const PAGE_RECORDS = 100;
-    const RETRY_MS = 3000;
+    // The pauses before a file is fetched again: WiFi, or the laptop's view of it, may drop for a while, as Windows
+    // does soon after joining a network without the internet (2026-12-26)
+    const RETRY_MS = [5000, 20000];
+    // The data files, by name; anything else on the card, a licence or a log, is not read by the definitions
+    const DATA_FILE = /\.(bin|idx)$/;
     const device = new URLSearchParams(location.search).get("device") || "";
 
     function show(value) {
@@ -111,13 +115,14 @@
 
         self.summary = ko.pureComputed(function () {
             const all = self.files();
-            const read = all.filter(function (f) { return f.result() || f.failed(); });
-            const bad = read.filter(function (f) { return f.stateClass() === "damaged"; });
-            const other = read.filter(function (f) { return f.result() && f.result().uncheckable; });
-            const checked = read.length - other.length;
-            return all.length + " files, " + checked + " checked" + (bad.length ? ", " + bad.length + " DAMAGED" :
-                checked ? ", all sound" : "") + (other.length ? "; " + other.length + " the device's own, not " +
-                "checked here" : "");
+            // Damaged, sound, not read, and not checked here, each its own: a file that did not come is not damaged
+            const failed = all.filter(function (f) { return f.failed(); });
+            const other = all.filter(function (f) { return !f.failed() && f.result() && f.result().uncheckable; });
+            const checked = all.filter(function (f) { return !f.failed() && f.result() && !f.result().uncheckable; });
+            const bad = checked.filter(function (f) { return f.result().problems.length; });
+            return all.length + " files, " + checked.length + " checked" + (bad.length ? ", " + bad.length +
+                " DAMAGED" : checked.length ? ", all sound" : "") + (failed.length ? "; " + failed.length +
+                " NOT read" : "") + (other.length ? "; " + other.length + " not checked here" : "");
         });
 
         self.toggleNight = function () {
@@ -152,7 +157,7 @@
 
         // A file fetched whole: a short answer is a failed one, as the device cuts it on a read error, or where the
         // browser stopped taking it. A failed fetch, or a short one, is tried once more after a pause, as WiFi may
-        // drop for a moment; an answer other than 200 is not
+        // drop for a while; an answer other than 200 is not
         function fetchFile(entry, tries) {
             return fetch(device + "/files" + entry.path).then(function (response) {
                 if (!response.ok) {
@@ -167,17 +172,24 @@
                 }
                 return buffer;
             }).catch(function (problem) {
-                if (tries <= 1 || problem.final) {
+                if (tries >= RETRY_MS.length || problem.final) {
                     throw problem;
                 }
-                return new Promise(function (resolve) { setTimeout(resolve, RETRY_MS); }).then(function () {
-                    return fetchFile(entry, tries - 1);
+                return new Promise(function (resolve) { setTimeout(resolve, RETRY_MS[tries]); }).then(function () {
+                    return fetchFile(entry, tries + 1);
                 });
             });
         }
 
         function check(entry) {
-            return fetchFile(entry, 2).then(function (buffer) {
+            if (!DATA_FILE.test(entry.path)) {
+                entry.failed("");
+                entry.result({ uncheckable: "Not a data file: only .bin and .idx files are read by the definitions",
+                    problems: [], records: [], type: null, header: null });
+                return Promise.resolve();
+            }
+
+            return fetchFile(entry, 0).then(function (buffer) {
                 entry.failed("");
                 entry.result(NaviFiles.read(buffer));
             }).catch(function (problem) {
