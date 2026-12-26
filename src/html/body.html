@@ -2,11 +2,14 @@
 <body data-bind="css: { night: night }">
 <header>
     <h1>NaviView</h1>
+    <nav data-bind="foreach: views">
+        <button data-bind="text: title, click: $root.show, css: { current: $root.view() === key }"></button>
+    </nav>
     <span class="status" data-bind="text: status"></span>
     <button data-bind="click: toggleNight, text: night() ? 'Day' : 'Night'"></button>
 </header>
 
-<main>
+<main data-bind="visible: view() === 'files'">
     <section class="files">
         <div class="actions">
             <h2>Files</h2>
@@ -62,7 +65,83 @@
         <!-- /ko -->
         <p data-bind="visible: !result()">Not read yet: click Check, or Check every file.</p>
         <button data-bind="click: $root.checkSelected, disable: $root.busy">Check</button>
+        <!-- ko if: textual -->
+        <button data-bind="click: $root.showText, disable: $root.busy">Show the text</button>
+        <pre class="text" data-bind="visible: text, text: text"></pre>
+        <!-- /ko -->
     </section>
+</main>
+
+<main class="single deviation" data-bind="visible: view() === 'deviation', with: deviation">
+    <div class="actions noprint">
+        <h2>Deviation card</h2>
+        <button data-bind="visible: fromDevice, click: load, disable: busy">Read it again</button>
+        <button data-bind="click: print, enable: card">Print</button>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <!-- ko if: card -->
+    <h2 class="printonly">Deviation card</h2>
+    <p data-bind="text: made"></p>
+    <!-- ko if: card().curve -->
+    <p data-bind="text: fit"></p>
+    <div class="curve-box" data-bind="html: curveSvg"></div>
+    <div class="card-tables">
+        <table class="card">
+            <thead><tr><th>Ship's head compass</th><th>Deviation</th><th>Magnetic</th></tr></thead>
+            <tbody data-bind="foreach: table">
+                <tr><td data-bind="text: compass"></td><td data-bind="text: deviation"></td><td data-bind="text: magnetic"></td></tr>
+            </tbody>
+        </table>
+        <table class="card">
+            <thead><tr><th>To steer magnetic</th><th>Steer compass</th><th>Deviation</th></tr></thead>
+            <tbody data-bind="foreach: steer">
+                <tr><td data-bind="text: magnetic"></td><td data-bind="text: compass"></td><td data-bind="text: deviation"></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <h3>The curve</h3>
+    <p>Dev = A + B sin θ + C cos θ + D sin 2θ + E cos 2θ, θ the compass heading, east positive (Archibald Smith).</p>
+    <table class="fields">
+        <tbody data-bind="foreach: terms">
+            <tr><th data-bind="text: name + ', ' + meaning"></th><td data-bind="text: value"></td></tr>
+        </tbody>
+    </table>
+    <!-- /ko -->
+    <!-- ko if: card().log.length -->
+    <h3>The observations</h3>
+    <div class="scroll">
+        <table class="records">
+            <thead><tr><th>Slot</th><th>Of</th><th>When</th><th>Compass</th><th>Deviation</th><th>Residual</th><th></th></tr></thead>
+            <tbody data-bind="foreach: observations">
+                <tr data-bind="css: usedClass">
+                    <td data-bind="text: slot"></td><td data-bind="text: what"></td><td data-bind="text: when"></td>
+                    <td data-bind="text: compass"></td><td data-bind="text: deviation"></td>
+                    <td data-bind="text: residual"></td><td data-bind="text: used"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- /ko -->
+    <!-- /ko -->
+</main>
+
+<main class="single licences" data-bind="visible: view() === 'licences', with: licences">
+    <h2>Licences</h2>
+    <p data-bind="visible: !hasFirmware">This page was built without the firmware's licences: they are in NaviPuter's
+        licenses folder.</p>
+    <div class="readme" data-bind="visible: hasFirmware, html: readmeHtml, click: readmeClicked"></div>
+    <h3>The card's</h3>
+    <p data-bind="visible: !cardTexts().length">The card's licences are read from its files: read the list, or a
+        folder, in Files.</p>
+    <ul data-bind="foreach: cardTexts">
+        <li><a href="#" data-bind="text: path, click: $parent.showCard"></a></li>
+    </ul>
+    <h3>The page's own</h3>
+    <ul data-bind="foreach: own">
+        <li><a href="#" data-bind="text: name, click: $parent.showOwn"></a></li>
+    </ul>
+    <h3 id="licence-text" data-bind="visible: shownName, text: shownName"></h3>
+    <pre class="text" data-bind="visible: shownName, text: shownText"></pre>
 </main>
 
 <footer data-bind="text: footer"></footer>

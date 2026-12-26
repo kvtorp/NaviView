@@ -42,3 +42,48 @@ body.night tr.selected { background: #1c0000; }
 body.night th, body.night td { border-color: #2a0806; }
 body.night .sound { color: #d02a1e; }
 body.night .damaged, body.night .problems li, body.night tr.bad td { color: #ff4a3a; text-decoration: underline; }
+
+/* The views: Files, the deviation card, the licences */
+nav { display: flex; gap: 0.4em; }
+nav button.current { background: #3a4b5c; border-color: #8aa0b4; }
+main.single { display: block; max-width: 70em; }
+.status-line { color: #a9b6c2; }
+pre.text { white-space: pre-wrap; font-size: 0.85em; background: #161c22; padding: 0.8em; border-radius: 0.3em; }
+.readme h2, .readme h3, .readme h4 { margin-top: 1.2em; }
+table.licences { font-size: 0.85em; }
+a { color: #8cc4ff; }
+.curve-box svg { width: 100%; max-width: 54em; height: auto; }
+svg .grid { stroke: #2a343e; stroke-width: 1; }
+svg .zero { stroke: #6b7c8c; stroke-width: 1.5; }
+svg .line { fill: none; stroke: #7fd48a; stroke-width: 2.5; }
+svg .used { fill: #ffd27a; }
+svg .left-out { fill: none; stroke: #ff7a6e; stroke-width: 2; }
+svg .axis { fill: #a9b6c2; font-size: 13px; }
+.card-tables { display: flex; flex-wrap: wrap; gap: 2em; }
+table.card { width: auto; font-variant-numeric: tabular-nums; }
+table.card td { text-align: right; padding: 0.05em 0.9em; }
+table.card th { font-weight: normal; color: #a9b6c2; }
+.printonly { display: none; }
+body.night nav button.current { background: #2a0000; border-color: #8a1a12; }
+body.night a { color: #d02a1e; }
+body.night pre.text { background: #0d0000; }
+body.night svg .line { stroke: #d02a1e; }
+body.night svg .used { fill: #ff4a3a; }
+body.night svg .axis, body.night table.card th { fill: #8a1a12; color: #8a1a12; }
+
+/* Printed: the card alone, black on white, whatever the screen's mode */
+@media print {
+    body, body.night { background: #fff; color: #000; font-size: 11pt; }
+    header, footer, .noprint, main:not(.deviation) { display: none !important; }
+    .printonly { display: block; }
+    main.deviation { padding: 0; }
+    table.card td, table.card th, .fields th, .records td, .records th { color: #000 !important;
+        border-color: #999; }
+    svg .grid { stroke: #ccc; }
+    svg .zero { stroke: #555; }
+    svg .line { stroke: #000; }
+    svg .used { fill: #000; }
+    svg .left-out { stroke: #000; }
+    svg .axis { fill: #000; }
+    .unread td { color: #555 !important; }
+}

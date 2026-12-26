@@ -12,6 +12,10 @@
     const RETRY_MS = [5000, 20000];
     // The data files, by name; anything else on the card, a licence or a log, is not read by the definitions
     const DATA_FILE = /\.(bin|idx)$/;
+    // Text the page shows as it is, such as the card's licences and the device's log
+    const TEXT_FILE = /\.(txt|md|csv)$/;
+    // The most of a text shown: a collection's CSV runs to megabytes
+    const TEXT_SHOWN = 200000;
     // Opened from a file, as from the card, there is no device to ask
     const fromDevice = location.protocol !== "file:";
 
@@ -32,6 +36,8 @@
         const self = this;
         self.path = path;
         self.file = file || null;
+        self.textual = TEXT_FILE.test(path);
+        self.text = ko.observable("");
         self.size = size;
         self.result = ko.observable(null);
         self.failed = ko.observable("");
@@ -140,6 +146,31 @@
 
         self.fromDevice = fromDevice;
 
+        // The views: the files, the deviation card, the licences
+        self.views = [{ key: "files", title: "Files" }, { key: "deviation", title: "Deviation card" },
+            { key: "licences", title: "Licences" }];
+        self.view = ko.observable("files");
+        self.deviation = new NaviDeviation.Model(fromDevice);
+        self.licences = new NaviLicences.Model(self.files, readText);
+
+        self.show = function (view) {
+            self.view(view.key);
+
+            if (view.key === "deviation" && !self.deviation.card() && !self.deviation.busy()) {
+                self.deviation.load();
+            }
+        };
+
+        self.showText = function (entry) {
+            entry.text("Reading");
+            readText(entry).then(function (text) {
+                entry.text(text.length > TEXT_SHOWN ? text.slice(0, TEXT_SHOWN) + "\n\n[the first " + TEXT_SHOWN +
+                    " characters of " + text.length + "]" : text);
+            }).catch(function (problem) {
+                entry.text("Could not be read: " + problem.message);
+            });
+        };
+
         // The files of a folder chosen: every file in it and in its folders, by its path from the folder's parent,
         // /navi/1/stars.bin for the card's navi folder
         self.folderChosen = function (model, event) {
@@ -199,6 +230,11 @@
                     return fetchFile(entry, tries + 1);
                 });
             });
+        }
+
+        // A file as text, from the folder chosen or the device, as UTF-8
+        function readText(entry) {
+            return fileBytes(entry).then(function (buffer) { return new TextDecoder("utf-8").decode(buffer); });
         }
 
         // A file's bytes: from the folder chosen, or from the device
