@@ -11,6 +11,11 @@ h3 { font-size: 1em; margin: 1em 0 0.3em; }
 button { font: inherit; padding: 0.3em 0.9em; border-radius: 0.3em; border: 1px solid #4b5a68; background: #26313b;
     color: inherit; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
+/* The folder chooser as a button: the input itself hidden in its label */
+label.button { font: inherit; padding: 0.3em 0.9em; border-radius: 0.3em; border: 1px solid #4b5a68;
+    background: #26313b; cursor: pointer; }
+label.button input { display: none; }
+label.button.disabled { opacity: 0.5; cursor: default; pointer-events: none; }
 .actions { display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; margin-bottom: 0.5em; }
 .actions h2 { margin: 0; }
 table { border-collapse: collapse; width: 100%; }
@@ -32,7 +37,7 @@ tr.bad td { color: #ff7a6e; }
 body.night { background: #000; color: #d02a1e; }
 body.night header, body.night footer { background: #0d0000; }
 body.night header .status, body.night footer, body.night .fields th, body.night .unread { color: #8a1a12; }
-body.night button { background: #120000; border-color: #5a120c; }
+body.night button, body.night label.button { background: #120000; border-color: #5a120c; }
 body.night tr.selected { background: #1c0000; }
 body.night th, body.night td { border-color: #2a0806; }
 body.night .sound { color: #d02a1e; }

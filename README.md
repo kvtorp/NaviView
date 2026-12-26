@@ -12,6 +12,8 @@ One HTML file with nothing outside it, as there is no internet at sea: knockout.
   definitions of [NaviFication](https://github.com/kvtorp/NaviFication): every header and record by its checksum,
   the file by its type, every record by its place. What does not check is shown as damaged, never as data. Its
   header and records shown.
+- **Without the device:** the device keeps a copy of the page on its card, `navi/naviview.html`. Opened from a card
+  reader in a browser, Read a folder takes the card's `navi` folder and checks its files the same way.
 
 Next (NaviPuter's todo, section 4): the deviation card, the logs, the voyage, large planispheres.
 
@@ -25,8 +27,9 @@ in a firmware reads the files by the definitions that firmware writes them by, a
 
 Python's standard library only, as PlatformIO's Python runs it.
 
-While working on the page, serve it from the PC with the PC on the device's network, and add
-`?device=http://192.168.4.1` to its address: the device allows it (CORS).
+The page is only ever served by the device itself, or opened from a file: never from another origin, which modern
+browsers make a hassle of. To try a change without the device, open `dist/naviview.html` and read a folder of card
+files, such as NaviPuter's `info/navi`.
 
 ## Testing
 

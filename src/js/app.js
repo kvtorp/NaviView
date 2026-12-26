@@ -1,7 +1,8 @@
 /*
  * NaviView's page: the files on the device, each read and checked here (navi_files.js), its header and records shown.
- * The device is the page's own server; ?device=http://192.168.4.1 reads it from a page served elsewhere, as WebStorm
- * serves it while the page is being worked on.
+ * Two ways to the files: from the device, the page's own server, over its WiFi; or from a folder the browser is
+ * given, such as the navi folder of a card in a card reader, the page opened from the copy the device keeps there
+ * (naviview.html), with no device at all.
  */
 
 (function () {
@@ -11,7 +12,8 @@
     const RETRY_MS = [5000, 20000];
     // The data files, by name; anything else on the card, a licence or a log, is not read by the definitions
     const DATA_FILE = /\.(bin|idx)$/;
-    const device = new URLSearchParams(location.search).get("device") || "";
+    // Opened from a file, as from the card, there is no device to ask
+    const fromDevice = location.protocol !== "file:";
 
     function show(value) {
         if (Array.isArray(value)) {
@@ -25,9 +27,11 @@
         return String(value);
     }
 
-    function FileEntry(path, size) {
+    // A file of the device, or of a folder chosen, its File then given
+    function FileEntry(path, size, file) {
         const self = this;
         self.path = path;
+        self.file = file || null;
         self.size = size;
         self.result = ko.observable(null);
         self.failed = ko.observable("");
@@ -134,11 +138,27 @@
             self.selected(entry);
         };
 
+        self.fromDevice = fromDevice;
+
+        // The files of a folder chosen: every file in it and in its folders, by its path from the folder's parent,
+        // /navi/1/stars.bin for the card's navi folder
+        self.folderChosen = function (model, event) {
+            const chosen = Array.prototype.slice.call(event.target.files);
+            const entries = chosen.map(function (f) {
+                return new FileEntry("/" + (f.webkitRelativePath || f.name), f.size, f);
+            }).sort(function (a, b) { return a.path < b.path ? -1 : 1; });
+
+            self.files(entries);
+            self.selected(null);
+            self.status(entries.length + " files in the folder chosen");
+            event.target.value = "";
+        };
+
         self.loadFiles = function () {
             self.busy(true);
             self.status("Reading the list of files");
 
-            fetch(device + "/api/files").then(function (response) {
+            fetch("/api/files").then(function (response) {
                 if (!response.ok) {
                     throw new Error("the device answered " + response.status);
                 }
@@ -159,7 +179,7 @@
         // browser stopped taking it. A failed fetch, or a short one, is tried once more after a pause, as WiFi may
         // drop for a while; an answer other than 200 is not
         function fetchFile(entry, tries) {
-            return fetch(device + "/files" + entry.path).then(function (response) {
+            return fetch("/files" + entry.path).then(function (response) {
                 if (!response.ok) {
                     const refused = new Error("the device answered " + response.status);
                     refused.final = true;
@@ -181,6 +201,11 @@
             });
         }
 
+        // A file's bytes: from the folder chosen, or from the device
+        function fileBytes(entry) {
+            return entry.file ? entry.file.arrayBuffer() : fetchFile(entry, 0);
+        }
+
         function check(entry) {
             if (!DATA_FILE.test(entry.path)) {
                 entry.failed("");
@@ -189,7 +214,7 @@
                 return Promise.resolve();
             }
 
-            return fetchFile(entry, 0).then(function (buffer) {
+            return fileBytes(entry).then(function (buffer) {
                 entry.failed("");
                 entry.result(NaviFiles.read(buffer));
             }).catch(function (problem) {
@@ -223,5 +248,9 @@
 
     const model = new ViewModel();
     ko.applyBindings(model);
-    model.loadFiles();
+    if (fromDevice) {
+        model.loadFiles();
+    } else {
+        model.status("Opened from a file: choose the card's navi folder to check its files");
+    }
 })();
