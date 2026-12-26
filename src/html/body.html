@@ -1,0 +1,65 @@
+</head>
+<body data-bind="css: { night: night }">
+<header>
+    <h1>NaviView</h1>
+    <span class="status" data-bind="text: status"></span>
+    <button data-bind="click: toggleNight, text: night() ? 'Day' : 'Night'"></button>
+</header>
+
+<main>
+    <section class="files">
+        <div class="actions">
+            <h2>Files</h2>
+            <button data-bind="click: loadFiles, disable: busy">Read the list</button>
+            <button data-bind="click: checkAll, disable: busy() || files().length === 0">Check every file</button>
+        </div>
+        <p class="summary" data-bind="visible: files().length, text: summary"></p>
+        <table data-bind="visible: files().length">
+            <thead><tr><th>File</th><th class="number">Bytes</th><th>Check</th></tr></thead>
+            <tbody data-bind="foreach: files">
+                <tr data-bind="click: $root.select, css: { selected: $root.selected() === $data }">
+                    <td class="path" data-bind="text: path"></td>
+                    <td class="number" data-bind="text: size"></td>
+                    <td data-bind="text: state, css: stateClass"></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="detail" data-bind="with: selected">
+        <h2 data-bind="text: path"></h2>
+        <!-- ko if: result -->
+        <p data-bind="text: description"></p>
+        <ul class="problems" data-bind="foreach: result().problems">
+            <li data-bind="text: $data"></li>
+        </ul>
+        <!-- ko if: result().header -->
+        <h3>Header</h3>
+        <table class="fields">
+            <tbody data-bind="foreach: headerFields">
+                <tr><th data-bind="text: name"></th><td data-bind="text: value"></td></tr>
+            </tbody>
+        </table>
+        <!-- /ko -->
+        <!-- ko if: recordColumns().length -->
+        <h3 data-bind="text: recordsHeading"></h3>
+        <div class="scroll">
+            <table class="records">
+                <thead><tr><th>Slot</th><!-- ko foreach: recordColumns --><th data-bind="text: $data"></th><!-- /ko --></tr></thead>
+                <tbody data-bind="foreach: shownRecords">
+                    <tr data-bind="css: { bad: !ok }">
+                        <td data-bind="text: slot"></td>
+                        <!-- ko foreach: cells --><td data-bind="text: $data"></td><!-- /ko -->
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <button data-bind="visible: moreRecords, click: showMore">More records</button>
+        <!-- /ko -->
+        <!-- /ko -->
+        <p data-bind="visible: !result()">Not read yet: click Check, or Check every file.</p>
+        <button data-bind="click: $root.checkSelected, disable: $root.busy">Check</button>
+    </section>
+</main>
+
+<footer data-bind="text: footer"></footer>

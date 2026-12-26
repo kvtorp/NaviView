@@ -1,0 +1,39 @@
+/* Large and plain: read at the chart table, in a moving boat, by eyes that may be tired or without glasses */
+body { margin: 0; font: 18px/1.45 system-ui, sans-serif; background: #101418; color: #e8edf2; }
+header, footer { display: flex; align-items: center; gap: 1em; padding: 0.6em 1em; background: #1b232b; }
+header h1 { margin: 0; font-size: 1.4em; }
+header .status { flex: 1; color: #a9b6c2; }
+footer { color: #a9b6c2; font-size: 0.85em; }
+main { display: grid; grid-template-columns: minmax(22em, 1fr) 2fr; gap: 1em; padding: 1em; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+h2 { font-size: 1.15em; margin: 0 0 0.4em; word-break: break-all; }
+h3 { font-size: 1em; margin: 1em 0 0.3em; }
+button { font: inherit; padding: 0.3em 0.9em; border-radius: 0.3em; border: 1px solid #4b5a68; background: #26313b;
+    color: inherit; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+.actions { display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; margin-bottom: 0.5em; }
+.actions h2 { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 0.15em 0.5em; border-bottom: 1px solid #2a343e; vertical-align: top; }
+td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+.files tbody tr { cursor: pointer; }
+tr.selected { background: #22313f; }
+td.path { word-break: break-all; }
+.sound { color: #7fd48a; }
+.damaged { color: #ff7a6e; font-weight: bold; }
+.unread { color: #a9b6c2; }
+.problems li { color: #ff7a6e; }
+.fields th { width: 14em; color: #a9b6c2; font-weight: normal; }
+.scroll { overflow-x: auto; }
+.records { font-size: 0.9em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.bad td { color: #ff7a6e; }
+
+/* Night: red on black, for eyes adapted to the dark, as the device's own night mode */
+body.night { background: #000; color: #d02a1e; }
+body.night header, body.night footer { background: #0d0000; }
+body.night header .status, body.night footer, body.night .fields th, body.night .unread { color: #8a1a12; }
+body.night button { background: #120000; border-color: #5a120c; }
+body.night tr.selected { background: #1c0000; }
+body.night th, body.night td { border-color: #2a0806; }
+body.night .sound { color: #d02a1e; }
+body.night .damaged, body.night .problems li, body.night tr.bad td { color: #ff4a3a; text-decoration: underline; }

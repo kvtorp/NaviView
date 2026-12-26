@@ -1,0 +1,5 @@
+# Line endings: LF in the repository and in the working copy, whatever core.autocrlf says
+* text=auto eol=lf
+
+# Data files read in the tests
+*.bin binary

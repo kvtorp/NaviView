@@ -1,0 +1,5 @@
+# Made by tools/build.py: the page, and the definitions it carries
+dist/
+src/generated/
+__pycache__/
+.idea/
