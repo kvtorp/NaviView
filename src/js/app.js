@@ -150,11 +150,24 @@
             });
         };
 
-        // A file fetched whole, then read; a short answer is a failed one, as the device cuts it on a read error. A
-        // fetch that fails is tried once more after a pause, as WiFi may drop for a moment
+        // A file fetched whole: a short answer is a failed one, as the device cuts it on a read error, or where the
+        // browser stopped taking it. A failed fetch, or a short one, is tried once more after a pause, as WiFi may
+        // drop for a moment; an answer other than 200 is not
         function fetchFile(entry, tries) {
-            return fetch(device + "/files" + entry.path).catch(function (problem) {
-                if (tries <= 1) {
+            return fetch(device + "/files" + entry.path).then(function (response) {
+                if (!response.ok) {
+                    const refused = new Error("the device answered " + response.status);
+                    refused.final = true;
+                    throw refused;
+                }
+                return response.arrayBuffer();
+            }).then(function (buffer) {
+                if (entry.size >= 0 && buffer.byteLength !== entry.size) {
+                    throw new Error(buffer.byteLength + " of " + entry.size + " bytes came");
+                }
+                return buffer;
+            }).catch(function (problem) {
+                if (tries <= 1 || problem.final) {
                     throw problem;
                 }
                 return new Promise(function (resolve) { setTimeout(resolve, RETRY_MS); }).then(function () {
@@ -164,15 +177,7 @@
         }
 
         function check(entry) {
-            return fetchFile(entry, 2).then(function (response) {
-                if (!response.ok) {
-                    throw new Error("the device answered " + response.status);
-                }
-                return response.arrayBuffer();
-            }).then(function (buffer) {
-                if (entry.size >= 0 && buffer.byteLength !== entry.size) {
-                    throw new Error(buffer.byteLength + " of " + entry.size + " bytes came");
-                }
+            return fetchFile(entry, 2).then(function (buffer) {
                 entry.failed("");
                 entry.result(NaviFiles.read(buffer));
             }).catch(function (problem) {
