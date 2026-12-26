@@ -53,6 +53,9 @@ pre.text { white-space: pre-wrap; font-size: 0.85em; background: #161c22; paddin
 table.licences { font-size: 0.85em; }
 a { color: #8cc4ff; }
 .curve-box svg { width: 100%; max-width: 54em; height: auto; }
+.curve-box svg.polar { max-width: 32em; }
+svg .ring { font-size: 11px; }
+svg circle.grid, svg circle.zero { fill: none; }
 svg .grid { stroke: #2a343e; stroke-width: 1; }
 svg .zero { stroke: #6b7c8c; stroke-width: 1.5; }
 svg .line { fill: none; stroke: #7fd48a; stroke-width: 2.5; }

@@ -31,50 +31,62 @@ const NaviDeviation = (function () {
         return date.toISOString().slice(0, 16).replace("T", " ") + " UTC";
     }
 
-    // The curve and the observations drawn: compass heading along, deviation up, east above the line
+    /*
+     * The curve and the observations drawn round the compass: the compass heading as the bearing from the centre,
+     * north up and clockwise, as the card in the binnacle; the zero circle the reference, east deviation outside it,
+     * west inside, a ring at every few degrees
+     */
     function plot(card) {
-        const width = 720;
-        const height = 260;
-        const left = 48;
-        const right = 12;
-        const top = 12;
-        const bottom = 28;
+        const size = 520;
+        const centre = size / 2;
+        const zero = 150;
+        // Scaled to the curve and the observations in it: one left out, as a misread, is drawn at the edge
         const values = card.table.map(function (r) { return Math.abs(r.deviation); })
-            .concat(card.log.map(function (o) { return Math.abs(o.deviation); }));
+            .concat(card.log.filter(function (o) { return o.used; }).map(function (o) { return Math.abs(o.deviation); }));
         const span = Math.max(1, Math.ceil(Math.max.apply(null, values.concat([0]))));
-        const x = function (h) { return left + (width - left - right) * h / 360; };
-        const y = function (d) { return top + (height - top - bottom) * (span - d) / (2 * span); };
+        const step = span <= 4 ? 1 : span <= 10 ? 2 : 5;
+        const top = Math.ceil(span / step) * step;
+        const scale = 90 / top;
+        const at = function (compass, dev) {
+            const r = zero + scale * Math.max(-top, Math.min(top, dev));
+            const a = compass * Math.PI / 180;
+            return [centre + r * Math.sin(a), centre - r * Math.cos(a)];
+        };
+        const fixed = function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); };
         const parts = [];
 
-        parts.push('<svg class="curve" viewBox="0 0 ' + width + " " + height + '" role="img" ' +
-            'aria-label="The deviation curve by the compass heading">');
+        parts.push('<svg class="curve polar" viewBox="0 0 ' + size + " " + size + '" role="img" ' +
+            'aria-label="The deviation curve round the compass: east outside the zero circle, west inside">');
 
-        for (let h = 0; h <= 360; h += 45) {
-            parts.push('<line class="grid" x1="' + x(h) + '" y1="' + top + '" x2="' + x(h) + '" y2="' +
-                (height - bottom) + '"/>');
-            parts.push('<text class="axis" x="' + x(h) + '" y="' + (height - 8) + '" text-anchor="middle">' +
-                heading(h) + "</text>");
-        }
-
-        for (let d = -span; d <= span; d += Math.max(1, Math.round(span / 4))) {
-            parts.push('<line class="' + (d === 0 ? "zero" : "grid") + '" x1="' + left + '" y1="' + y(d) + '" x2="' +
-                (width - right) + '" y2="' + y(d) + '"/>');
-            parts.push('<text class="axis" x="' + (left - 6) + '" y="' + (y(d) + 4) + '" text-anchor="end">' +
+        for (let d = -top; d <= top; d += step) {
+            parts.push('<circle class="' + (d === 0 ? "zero" : "grid") + '" cx="' + centre + '" cy="' + centre +
+                '" r="' + (zero + scale * d).toFixed(1) + '"/>');
+            const label = at(15, d);
+            parts.push('<text class="axis ring" x="' + (label[0] + 4) + '" y="' + (label[1] - 3) + '">' +
                 (d === 0 ? "0°" : Math.abs(d) + "°" + (d > 0 ? "E" : "W")) + "</text>");
         }
 
-        // The curve through the table's points, closed round from 345 to 360 by the 000 row
+        for (let h = 0; h < 360; h += 30) {
+            const inner = at(h, -top);
+            const outer = at(h, top);
+            const name = at(h, top + 14 / scale);
+            parts.push('<line class="grid" x1="' + inner[0].toFixed(1) + '" y1="' + inner[1].toFixed(1) + '" x2="' +
+                outer[0].toFixed(1) + '" y2="' + outer[1].toFixed(1) + '"/>');
+            parts.push('<text class="axis" x="' + name[0].toFixed(1) + '" y="' + (name[1] + 4).toFixed(1) +
+                '" text-anchor="middle">' + heading(h) + "</text>");
+        }
+
+        // The curve through the table's points, closed round
         if (card.table.length) {
-            const points = card.table.concat([{ compass: 360, deviation: card.table[0].deviation }])
-                .map(function (r) { return x(r.compass).toFixed(1) + "," + y(r.deviation).toFixed(1); });
-            parts.push('<polyline class="line" points="' + points.join(" ") + '"/>');
+            const points = card.table.map(function (r) { return fixed(at(r.compass, r.deviation)); });
+            parts.push('<polygon class="line" points="' + points.join(" ") + '"/>');
         }
 
         card.log.forEach(function (o) {
-            parts.push('<circle class="' + (o.used ? "used" : "left-out") + '" cx="' + x(o.compass).toFixed(1) +
-                '" cy="' + y(Math.max(-span, Math.min(span, o.deviation))).toFixed(1) + '" r="5"><title>' +
-                heading(o.compass) + " compass, " + deviation(o.deviation) + (o.used ? "" : ", left out") +
-                "</title></circle>");
+            const p = at(o.compass, o.deviation);
+            parts.push('<circle class="' + (o.used ? "used" : "left-out") + '" cx="' + p[0].toFixed(1) + '" cy="' +
+                p[1].toFixed(1) + '" r="5"><title>' + heading(o.compass) + " compass, " + deviation(o.deviation) +
+                (o.used ? "" : ", left out") + "</title></circle>");
         });
 
         parts.push("</svg>");
