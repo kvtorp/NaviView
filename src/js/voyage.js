@@ -174,7 +174,7 @@ const NaviVoyage = (function () {
             }
 
             if (!v.present || !v.count) {
-                return "No results yet: every calculation on the device is logged here.";
+                return "No results yet.";
             }
 
             const fixes = v.results.filter(function (r) { return r.placed; }).length;

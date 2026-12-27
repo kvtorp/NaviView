@@ -43,8 +43,7 @@
         <p><span data-bind="text: check().label"></span>: <span data-bind="text: state, css: stateClass"></span></p>
         <p class="problems" data-bind="visible: check().reason, text: check().reason"></p>
         <!-- /ko -->
-        <p data-bind="visible: !check()">Not reached by the device's file check: the check covers the files the
-            navigation needs, and the background's collections.</p>
+        <p data-bind="visible: !check()">Not checked by the device.</p>
         <a class="button" data-bind="attr: { href: '/files' + path, download: path.split('/').pop() }">Download</a>
         <!-- ko if: textual -->
         <button data-bind="click: $root.showText, disable: $root.busy">Show the text</button>
@@ -140,11 +139,7 @@
         <button data-bind="click: toggle, disable: busy, text: markedPlanned() ? 'Out of the plan' : 'Into the plan'"></button>
     </div>
     <div class="sky-box" data-bind="html: svg, click: clicked"></div>
-    <p data-bind="visible: svg">The zenith at the centre, the horizon the outer circle, north up and east to the left,
-        as the sky is seen overhead; below 5° the sights are poor. Bodies in the plan stand out. A body clicked, or a
-        row, is marked, and goes into the plan or out of it as Enter does on the device's planisphere: in the plan's own
-        sky the plan changes; in a sky stepped or moved away from it, a plan of bodies only, as the device's twilight
-        skies make, after a question if that replaces a plan for a time and place.</p>
+    <p data-bind="visible: svg">Zenith at the centre, horizon at the edge, north up, east left.</p>
     <div class="scroll" data-bind="visible: list().length">
         <table class="records">
             <thead><tr><th>Body</th><th>Sextant</th><th>Azimuth</th><th></th></tr></thead>
@@ -197,8 +192,101 @@
         <label><input type="radio" value="none" data-bind="checked: when"> Neither: bodies only</label>
         <button type="submit" data-bind="disable: busy">Make the plan</button>
     </form>
-    <p>The same choices as Sky &gt; Plan on the device; each change is made by the device, which places the bodies for
-        the plan's time and place. Bodies go in from the Sky view too, as from the device's planisphere.</p>
+</main>
+
+<main class="single state" data-bind="visible: view() === 'state', with: state">
+    <div class="actions">
+        <h2>State</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <!-- ko if: state -->
+    <h3>Now, UTC</h3>
+    <form class="network" data-bind="submit: setNow">
+        <label>Date <input type="date" data-bind="value: date"></label>
+        <label>Time <input data-bind="textInput: time" placeholder="18:30:00"></label>
+        <button type="submit" data-bind="disable: busy">Set</button>
+    </form>
+
+    <h3>Passage</h3>
+    <table class="fields state-values">
+        <tbody>
+        <!-- ko foreach: passage -->
+        <tr>
+            <th data-bind="text: title"></th>
+            <td data-bind="text: shown"></td>
+            <td data-bind="text: provenance"></td>
+            <td><form data-bind="submit: $parent.setValue(key)"><input data-bind="textInput: $parent.typed[key]"
+                inputmode="decimal"> <button type="submit" data-bind="disable: $parent.busy">Set</button></form></td>
+            <td><button data-bind="click: $parent.clear(key, title.split(',')[0].toLowerCase()), disable: $parent.busy() || !set">Clear</button></td>
+        </tr>
+        <!-- /ko -->
+        <tr>
+            <th>Odometer, nm</th>
+            <td data-bind="text: state().odometer.toFixed(1) + ' nm'"></td>
+            <td></td><td></td>
+            <td><button data-bind="click: clear('odometer', 'the odometer'), disable: busy() || !state().odometer">Clear</button></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Settings</h3>
+    <table class="fields state-values">
+        <tbody>
+        <tr>
+            <th>Height of eye, m</th>
+            <td data-bind="text: state().heightOfEye.toFixed(1) + ' m'"></td>
+            <td><form data-bind="submit: setValue('heightOfEye')"><input data-bind="textInput: typed.heightOfEye"
+                inputmode="decimal"> <button type="submit" data-bind="disable: busy">Set</button></form></td>
+        </tr>
+        <tr>
+            <th>Index error</th>
+            <td data-bind="text: indexShown"></td>
+            <td><form data-bind="submit: setIndex"><input data-bind="textInput: typed.index"
+                placeholder="359 58.5" title="The sextant on the horizon"> <button type="submit" data-bind="disable: busy">Set</button></form></td>
+        </tr>
+        <tr>
+            <th>Shape ratio</th>
+            <td data-bind="text: state().shapeRatio.toFixed(2)"></td>
+            <td><form data-bind="submit: setValue('shapeRatio')"><input data-bind="textInput: typed.shapeRatio"
+                inputmode="decimal"> <button type="submit" data-bind="disable: busy">Set</button></form></td>
+        </tr>
+        <tr>
+            <th>Plan display</th>
+            <td colspan="2">
+                <label><input type="radio" value="list" data-bind="checked: planView, click: choosePlanView, disable: busy"> List</label>
+                <label><input type="radio" value="planisphere" data-bind="checked: planView, click: choosePlanView, disable: busy"> Planisphere</label>
+            </td>
+        </tr>
+        <tr>
+            <th>Headings</th>
+            <td colspan="2">
+                <label><input type="radio" value="true" data-bind="checked: headings, click: chooseHeadings, disable: busy"> True</label>
+                <label><input type="radio" value="magnetic" data-bind="checked: headings, click: chooseHeadings, disable: busy"> Magnetic</label>
+                <label><input type="radio" value="compass" data-bind="checked: headings, click: chooseHeadings, disable: busy"> Compass</label>
+            </td>
+        </tr>
+        <tr>
+            <th>Night screen</th>
+            <td colspan="2"><label><input type="checkbox" data-bind="checked: night, click: chooseNight, disable: busy"> Night</label></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Variation</h3>
+    <p data-bind="text: state().variation.atOrigin ? 'At the origin: ' + state().variation.atOrigin : 'No origin set'"></p>
+    <p data-bind="text: 'Own: ' + ownShown()"></p>
+    <form class="network" data-bind="submit: setOwn">
+        <label>Variation, °, east + <input data-bind="textInput: own.variation" inputmode="decimal"></label>
+        <label>Year <input data-bind="textInput: own.year" inputmode="numeric"></label>
+        <label>Annual change, ′, east + <input data-bind="textInput: own.change" inputmode="decimal"></label>
+        <label>Latitude <input data-bind="textInput: own.latitude" inputmode="decimal"></label>
+        <label>Longitude <input data-bind="textInput: own.longitude" inputmode="decimal"></label>
+        <label>Within, nm <input data-bind="textInput: own.radius" inputmode="decimal"></label>
+        <button type="submit" data-bind="disable: busy">Set</button>
+        <button type="button" data-bind="click: automatic, disable: busy() || !state().variation.own.set">Automatic</button>
+    </form>
+    <!-- /ko -->
 </main>
 
 <main class="single times" data-bind="visible: view() === 'times', with: times">
@@ -208,12 +296,10 @@
     </div>
     <p class="status-line" data-bind="visible: status, text: status"></p>
     <p data-bind="text: summary"></p>
-    <p>The watch's error at each time sight: how far ahead of the time the sky gave it was, positive ahead. The line is
-        the device's fit of the rate, from sights that found a time.</p>
     <div class="curve-box" data-bind="html: svg"></div>
     <div class="scroll" data-bind="visible: rows().length">
         <table class="records">
-            <thead><tr><th>#</th><th>With the Moon</th><th>Watch</th><th>Found, UTC</th><th>Watch error</th>
+            <thead><tr><th>#</th><th>With the Moon</th><th>Watch</th><th>Found, UTC</th><th>Watch error, + ahead</th>
                 <th>Distance</th><th>Index</th><th>Place</th><th>Rate</th><th>10 nm off</th></tr></thead>
             <tbody data-bind="foreach: rows">
                 <tr data-bind="css: rowClass">
@@ -238,8 +324,6 @@
     <p class="status-line" data-bind="visible: status, text: status"></p>
     <p data-bind="text: summary"></p>
     <div class="curve-box" data-bind="html: svg"></div>
-    <p data-bind="visible: svg">The fixes in the order calculated, each with its CEP50 as a circle, on a Mercator chart
-        fitted to them, north up. A row opens the sights behind it.</p>
     <div class="scroll" data-bind="visible: rows().length">
         <table class="records">
             <thead><tr><th>#</th><th>UTC</th><th>Result</th><th>Position</th><th>CEP50 / 75</th><th>Sights used</th>
@@ -296,9 +380,7 @@
     <h2>WiFi</h2>
     <p class="status-line" data-bind="visible: status, text: status"></p>
     <p data-bind="text: now"></p>
-    <p>The web view joins the home network first, as a laptop would, and starts the device's own WiFi when that
-        network is not there. The page is the same either way and needs nothing from the internet. A change holds
-        from the next time the web view is opened.</p>
+    <p>A change holds from the next time the web view is opened.</p>
     <form class="network" data-bind="submit: save">
         <label>Network <input data-bind="textInput: name" maxlength="32" autocomplete="off"></label>
         <label>Password <input type="password" data-bind="textInput: password" maxlength="63"
@@ -308,4 +390,3 @@
     </form>
 </main>
 
-<footer data-bind="text: footer"></footer>

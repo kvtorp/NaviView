@@ -16,6 +16,9 @@ little goes over the WiFi, and the page stays small.
   streamed file by file (`/api/check`): the navigation's files, or the background's collections, each file's verdict
   as it comes, and the error the device found in a damaged one. Damaged copies are marked; the repair is the
   navigator's, on the device. A file's bytes to download, a text file shown.
+- **State:** the device's state (`/api/state`), seen and set as the device's own pages set it: now; course, speed,
+  distance, duration and the odometer; height of eye, index error, shape ratio, plan display, headings, night; the own
+  variation, or automatic.
 - **Deviation card:** the deviation curve as the device fits it to its compass log (`/api/deviation`): the table by
   the compass heading at 15 degrees and the table to steer by, the curve round the compass with the observations
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.

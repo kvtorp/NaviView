@@ -58,7 +58,6 @@
         self.busy = ko.observable(false);
         self.status = ko.observable("");
         self.night = ko.observable(localStorage.getItem("naviview-night") === "1");
-        self.footer = "NaviView: every answer the device's own";
         // The last check's reports in the order the device gave them, and its last line
         self.reports = ko.observableArray([]);
         self.checkDone = ko.observable(null);
@@ -88,8 +87,9 @@
             self.selected(entry);
         };
 
-        // The views: the files, the voyage, the sky, the time log, the deviation card, the device's log, the licences, the WiFi
-        self.views = [{ key: "files", title: "Files" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
+        // The views: the files, the device's state, the voyage, the sky, the plan, the time log, the deviation card, the
+        // device's log, the licences, the WiFi
+        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
             { key: "plan", title: "Plan" },
             { key: "times", title: "Time log" }, { key: "deviation", title: "Deviation card" },
             { key: "log", title: "Device log" }, { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
@@ -100,6 +100,7 @@
         self.times = new NaviTimes.Model();
         self.sky = new NaviSky.Model();
         self.plan = new NaviPlan.Model();
+        self.state = new NaviState.Model();
         // A change in one shown in the other, once each has been read
         self.sky.changed = function () {
             if (self.plan.plan()) {
@@ -136,6 +137,10 @@
 
             if (view.key === "sky" && !self.sky.sky() && !self.sky.busy()) {
                 self.sky.load();
+            }
+
+            if (view.key === "state" && !self.state.busy()) {
+                self.state.load();
             }
 
             if (view.key === "plan" && !self.plan.plan() && !self.plan.busy()) {

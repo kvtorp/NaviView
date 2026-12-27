@@ -1,9 +1,8 @@
 /* Large and plain: read at the chart table, in a moving boat, by eyes that may be tired or without glasses */
 body { margin: 0; font: 18px/1.45 system-ui, sans-serif; background: #101418; color: #e8edf2; }
-header, footer { display: flex; align-items: center; gap: 1em; padding: 0.6em 1em; background: #1b232b; }
+header { display: flex; align-items: center; gap: 1em; padding: 0.6em 1em; background: #1b232b; }
 header h1 { margin: 0; font-size: 1.4em; }
 header .status { flex: 1; color: #a9b6c2; }
-footer { color: #a9b6c2; font-size: 0.85em; }
 /* The list as wide as its paths, the detail the rest and in sight while the list scrolls */
 main { display: grid; grid-template-columns: auto minmax(20em, 1fr); gap: 1.5em; padding: 1em; }
 main .detail { position: sticky; top: 0; align-self: start; }
@@ -31,14 +30,16 @@ td.path { white-space: nowrap; }
 .unread { color: #a9b6c2; }
 .problems li { color: #ff7a6e; }
 .fields th { width: 14em; color: #a9b6c2; font-weight: normal; }
+.state-values form { display: flex; gap: 0.4em; margin: 0; }
+.state-values td label { margin-right: 1em; }
 .scroll { overflow-x: auto; }
 .records { font-size: 0.9em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr.bad td { color: #ff7a6e; }
 
 /* Night: red on black, for eyes adapted to the dark, as the device's own night mode */
 body.night { background: #000; color: #d02a1e; }
-body.night header, body.night footer { background: #0d0000; }
-body.night header .status, body.night footer, body.night .fields th, body.night .unread { color: #8a1a12; }
+body.night header { background: #0d0000; }
+body.night header .status, body.night .fields th, body.night .unread { color: #8a1a12; }
 body.night button, body.night a.button { background: #120000; border-color: #5a120c; }
 body.night tr.selected { background: #1c0000; }
 body.night th, body.night td { border-color: #2a0806; }
@@ -83,7 +84,7 @@ body.night svg .axis, body.night table.card th { fill: #8a1a12; color: #8a1a12; 
 /* Printed: the card alone, black on white, whatever the screen's mode */
 @media print {
     body, body.night { background: #fff; color: #000; font-size: 11pt; }
-    header, footer, .noprint, main:not(.deviation) { display: none !important; }
+    header, .noprint, main:not(.deviation) { display: none !important; }
     .printonly { display: block; }
     main.deviation { padding: 0; }
     table.card td, table.card th, .fields th, .records td, .records th { color: #000 !important;
@@ -100,10 +101,11 @@ body.night svg .axis, body.night table.card th { fill: #8a1a12; color: #8a1a12; 
 /* The home network: a field a line */
 form.network { display: grid; grid-template-columns: max-content; gap: 0.6em; }
 form.network label { display: flex; gap: 0.6em; align-items: center; }
-form.network input { font: inherit; padding: 0.2em 0.4em; width: 18em; background: #0b0f13; color: inherit;
+form.network input, .state-values input:not([type]) { font: inherit; padding: 0.2em 0.4em; width: 18em; background: #0b0f13; color: inherit;
     border: 1px solid #4b5a68; border-radius: 0.3em; }
-body.night form.network input { background: #000; border-color: #5a120c; }
+body.night form.network input, body.night .state-values input:not([type]) { background: #000; border-color: #5a120c; }
 form.network input[type=radio] { width: auto; }
+.state-values input:not([type]) { width: 9em; }
 
 /* The voyage's chart, the time log, the device's log */
 svg .track { stroke-width: 1.5; stroke-dasharray: 6 4; }

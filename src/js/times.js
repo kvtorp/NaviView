@@ -106,7 +106,7 @@ const NaviTimes = (function () {
             }
 
             if (!log.present || !log.entries.length) {
-                return "No time sights yet: each lunar distance taken on the device is logged here.";
+                return "No time sights yet.";
             }
 
             const r = log.rate;
