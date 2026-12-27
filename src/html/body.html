@@ -107,19 +107,11 @@
 </main>
 
 <main class="single licences" data-bind="visible: view() === 'licences', with: licences">
-    <h2>Licences</h2>
-    <p>Everything here is read from the card: the firmware carries no licences, which come with its release and its
-        source.</p>
+    <h2 data-bind="visible: !readmeHtml()">Licences</h2>
     <p class="status-line" data-bind="visible: status, text: status"></p>
     <div class="readme" data-bind="html: readmeHtml, click: readmeClicked"></div>
-    <h3>The collections'</h3>
-    <p data-bind="visible: !cardTexts().length">The collections' licences are among the card's files: read the list in
-        Files.</p>
-    <ul data-bind="foreach: cardTexts">
-        <li><a href="#" data-bind="text: path, click: $parent.showCard"></a></li>
-    </ul>
-    <h3>The page's own</h3>
-    <ul data-bind="foreach: own">
+    <h3 data-bind="visible: !readmeHtml()">The page's own</h3>
+    <ul data-bind="visible: !readmeHtml(), foreach: own">
         <li><a href="#" data-bind="text: name, click: $parent.showOwn"></a></li>
     </ul>
     <h3 id="licence-text" data-bind="visible: shownName, text: shownName"></h3>

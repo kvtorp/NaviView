@@ -95,7 +95,7 @@
             { key: "log", title: "Device log" }, { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
         self.view = ko.observable("files");
         self.deviation = new NaviDeviation.Model();
-        self.licences = new NaviLicences.Model(self.files, readText);
+        self.licences = new NaviLicences.Model(self.files);
         self.wifi = new NaviWifi.Model();
         self.times = new NaviTimes.Model();
         self.sky = new NaviSky.Model();

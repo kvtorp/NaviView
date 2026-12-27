@@ -33,11 +33,10 @@ little goes over the WiFi, and the page stays small.
 - **Device log:** the device's log on the card, the errors marked; where the device logs (`/api/log`), and the
   card's log cleared after a question.
 - **WiFi:** the home network the device joins first (`/api/network`).
-- **Licences:** those of everything in the firmware, read from the card (`/sd/navi/licenses/firmware/`, put there by
-  NaviPuter's `tools/card_licences.py`: the firmware carries none, the release and the source do), the
-  collections', and the page's own.
-
-Next: the licences section's text (NaviPuter's todo 4.5).
+- **Licences:** NaviPuter's `licenses/README.md`, read from the card (`/sd/navi/licenses/firmware/`, put there by
+  NaviPuter's `tools/card_licences.py`: the firmware carries none, the release and the source do): the Navi suite,
+  the software and the data, each with its licence's text and, for the map's data, its CSV. The page's own when the
+  card has none.
 
 ## Building
 
