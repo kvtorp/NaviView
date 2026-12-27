@@ -6,5 +6,6 @@ lib/knockout-3.5.1.js
 src/generated/licences.js
 src/js/deviation.js
 src/js/licences.js
+src/js/wifi.js
 src/js/app.js
 src/html/end.html

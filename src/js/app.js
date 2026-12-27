@@ -16,7 +16,8 @@
         self.size = size;
         self.textual = TEXT_FILE.test(path);
         self.text = ko.observable("");
-        // The device's file check's word on it, when a check has reached it: { label, verdict, reason }
+        // The device's file check's word on it, when a check has reached it: { label, verdict, reason }, the verdict
+        // "checking" while the device reads it
         self.check = ko.observable(null);
 
         self.state = ko.pureComputed(function () {
@@ -26,7 +27,8 @@
 
         self.stateClass = ko.pureComputed(function () {
             const c = self.check();
-            return !c ? "unread" : c.verdict === "bad" ? "damaged" : c.verdict === "sound" ? "sound" : "unread";
+            return !c ? "unread" : c.verdict === "bad" ? "damaged" : c.verdict === "sound" ? "sound" :
+                c.verdict === "checking" ? "checking" : "unread";
         });
     }
 
@@ -86,12 +88,13 @@
             self.selected(entry);
         };
 
-        // The views: the files, the deviation card, the licences
+        // The views: the files, the deviation card, the licences, the WiFi
         self.views = [{ key: "files", title: "Files" }, { key: "deviation", title: "Deviation card" },
-            { key: "licences", title: "Licences" }];
+            { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
         self.view = ko.observable("files");
         self.deviation = new NaviDeviation.Model();
         self.licences = new NaviLicences.Model(self.files, readText);
+        self.wifi = new NaviWifi.Model();
 
         self.show = function (view) {
             self.view(view.key);
@@ -102,6 +105,10 @@
 
             if (view.key === "licences") {
                 self.licences.load();
+            }
+
+            if (view.key === "wifi") {
+                self.wifi.load();
             }
         };
 
@@ -145,9 +152,22 @@
             });
         };
 
-        // The device's file check, each file's verdict shown as it comes; the device answers nothing else meanwhile
+        /*
+         * The device's file check, each file marked as the device begins it and its verdict shown as it comes; the
+         * device answers nothing else meanwhile. How many files a check reads is known only at its end: the count of
+         * the last one of the kind, kept in this browser, gives the "of"
+         */
         function check(which) {
             const byPath = {};
+            const kept = "naviview-checked-" + which;
+            const expected = parseInt(localStorage.getItem(kept) || "0", 10);
+            let begun = 0;
+            let current = "";
+
+            function counted() {
+                return "file " + begun + (expected >= begun ? " of " + expected : "");
+            }
+
             self.files().forEach(function (f) { f.check(null); byPath[f.path] = f; });
             self.reports([]);
             self.checkDone(null);
@@ -160,14 +180,21 @@
                 }
 
                 return readLines(response, function (line) {
-                    if (line.done) {
+                    if (line.done === true) {
                         self.checkDone(line);
+                        localStorage.setItem(kept, String(line.sound + line.absent + line.bad));
+                    } else if (line.checking) {
+                        begun++;
+                        current = line.checking;
+                        self.status("Checking " + current + ", " + counted());
+                        if (byPath[line.path]) {
+                            byPath[line.path].check({ label: line.checking, verdict: "checking", reason: "" });
+                        }
                     } else if (line.progress) {
-                        self.status("Checking " + line.progress + ", copy " + line.copy + ": " +
-                            Math.round(100 * line.done / Math.max(1, line.total)) + " %");
+                        self.status("Checking " + current + ", " + counted() + ": " +
+                            Math.round(100 * line.line / Math.max(1, line.lines)) + " %");
                     } else {
                         self.reports.push(line);
-                        self.status("Checked " + line.label);
                         if (byPath[line.path]) {
                             byPath[line.path].check(line);
                         }

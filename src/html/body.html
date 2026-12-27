@@ -123,4 +123,20 @@
     <pre class="text" data-bind="visible: shownName, text: shownText"></pre>
 </main>
 
+<main class="single wifi" data-bind="visible: view() === 'wifi', with: wifi">
+    <h2>WiFi</h2>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <p data-bind="text: now"></p>
+    <p>The web view joins the home network first, as a laptop would, and starts the device's own WiFi when that
+        network is not there. The page is the same either way and needs nothing from the internet. A change holds
+        from the next time the web view is opened.</p>
+    <form class="network" data-bind="submit: save">
+        <label>Network <input data-bind="textInput: name" maxlength="32" autocomplete="off"></label>
+        <label>Password <input type="password" data-bind="textInput: password" maxlength="63"
+                               autocomplete="new-password"></label>
+        <button type="submit" data-bind="disable: busy">Keep</button>
+        <button type="button" data-bind="click: forget, disable: busy() || !home()">The device's own WiFi only</button>
+    </form>
+</main>
+
 <footer data-bind="text: footer"></footer>

@@ -4,8 +4,10 @@ header, footer { display: flex; align-items: center; gap: 1em; padding: 0.6em 1e
 header h1 { margin: 0; font-size: 1.4em; }
 header .status { flex: 1; color: #a9b6c2; }
 footer { color: #a9b6c2; font-size: 0.85em; }
-main { display: grid; grid-template-columns: minmax(22em, 1fr) 2fr; gap: 1em; padding: 1em; }
-@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+/* The list as wide as its paths, the detail the rest and in sight while the list scrolls */
+main { display: grid; grid-template-columns: auto minmax(20em, 1fr); gap: 1.5em; padding: 1em; }
+main .detail { position: sticky; top: 0; align-self: start; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } main .detail { position: static; } }
 h2 { font-size: 1.15em; margin: 0 0 0.4em; word-break: break-all; }
 h3 { font-size: 1em; margin: 1em 0 0.3em; }
 button { font: inherit; padding: 0.3em 0.9em; border-radius: 0.3em; border: 1px solid #4b5a68; background: #26313b;
@@ -21,7 +23,9 @@ th, td { text-align: left; padding: 0.15em 0.5em; border-bottom: 1px solid #2a34
 td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
 .files tbody tr { cursor: pointer; }
 tr.selected { background: #22313f; }
-td.path { word-break: break-all; }
+td.path { white-space: nowrap; }
+@media (max-width: 900px) { td.path { white-space: normal; word-break: break-all; } }
+.checking { color: #ffd27a; font-weight: bold; }
 .sound { color: #7fd48a; }
 .damaged { color: #ff7a6e; font-weight: bold; }
 .unread { color: #a9b6c2; }
@@ -39,6 +43,7 @@ body.night button, body.night a.button { background: #120000; border-color: #5a1
 body.night tr.selected { background: #1c0000; }
 body.night th, body.night td { border-color: #2a0806; }
 body.night .sound { color: #d02a1e; }
+body.night .checking { color: #ff4a3a; }
 body.night .damaged, body.night .problems li, body.night tr.bad td { color: #ff4a3a; text-decoration: underline; }
 
 /* The views: Files, the deviation card, the licences */
@@ -88,3 +93,10 @@ body.night svg .axis, body.night table.card th { fill: #8a1a12; color: #8a1a12; 
     svg .axis { fill: #000; }
     .unread td { color: #555 !important; }
 }
+
+/* The home network: a field a line */
+form.network { display: grid; grid-template-columns: max-content; gap: 0.6em; }
+form.network label { display: flex; gap: 0.6em; align-items: center; }
+form.network input { font: inherit; padding: 0.2em 0.4em; width: 18em; background: #0b0f13; color: inherit;
+    border: 1px solid #4b5a68; border-radius: 0.3em; }
+body.night form.network input { background: #000; border-color: #5a120c; }
