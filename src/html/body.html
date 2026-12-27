@@ -123,6 +123,87 @@
     <pre class="text" data-bind="visible: shownName, text: shownText"></pre>
 </main>
 
+<main class="single times" data-bind="visible: view() === 'times', with: times">
+    <div class="actions">
+        <h2>Time log</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <p data-bind="text: summary"></p>
+    <p>The watch's error at each time sight: how far ahead of the time the sky gave it was, positive ahead. The line is
+        the device's fit of the rate, from sights that found a time.</p>
+    <div class="curve-box" data-bind="html: svg"></div>
+    <div class="scroll" data-bind="visible: rows().length">
+        <table class="records">
+            <thead><tr><th>#</th><th>With the Moon</th><th>Watch</th><th>Found, UTC</th><th>Watch error</th>
+                <th>Distance</th><th>Index</th><th>Place</th><th>Rate</th><th>10 nm off</th></tr></thead>
+            <tbody data-bind="foreach: rows">
+                <tr data-bind="css: rowClass">
+                    <td data-bind="text: line"></td><td data-bind="text: body"></td><td data-bind="text: watch"></td>
+                    <td data-bind="text: found"></td><td data-bind="text: error"></td>
+                    <td data-bind="text: distance"></td><td data-bind="text: index"></td>
+                    <td data-bind="text: place"></td><td data-bind="text: rate"></td><td data-bind="text: position"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<main class="single voyage" data-bind="visible: view() === 'voyage', with: voyage">
+    <div class="actions">
+        <h2>Voyage</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+        <label><input type="checkbox" data-bind="checked: fixesOnly"> Fixes only</label>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <p data-bind="text: summary"></p>
+    <div class="curve-box" data-bind="html: svg"></div>
+    <p data-bind="visible: svg">The fixes in the order calculated, each with its CEP50 as a circle, on a Mercator chart
+        fitted to them, north up. A row opens the sights behind it.</p>
+    <div class="scroll" data-bind="visible: rows().length">
+        <table class="records">
+            <thead><tr><th>#</th><th>UTC</th><th>Result</th><th>Position</th><th>CEP50 / 75</th><th>Sights used</th>
+                <th>Run</th></tr></thead>
+            <tbody data-bind="foreach: rows">
+                <tr class="pick" data-bind="css: rowClass, click: $parent.show">
+                    <td data-bind="text: number"></td><td data-bind="text: time"></td><td data-bind="text: outcome"></td>
+                    <td data-bind="text: position"></td><td data-bind="text: cep"></td><td data-bind="text: sights"></td>
+                    <td data-bind="text: run"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- ko if: sights().length -->
+    <h3 data-bind="text: 'The sights of result ' + (selected() + 1)"></h3>
+    <div class="scroll">
+        <table class="records">
+            <thead><tr><th>#</th><th>Body</th><th>UTC</th><th>Sextant</th><th>Ho</th><th>Zn</th><th>GHA</th><th>Dec</th>
+                <th>Residual</th><th></th></tr></thead>
+            <tbody data-bind="foreach: sights">
+                <tr data-bind="css: rowClass">
+                    <td data-bind="text: number"></td><td data-bind="text: body"></td><td data-bind="text: time"></td>
+                    <td data-bind="text: sextant"></td><td data-bind="text: ho"></td><td data-bind="text: zn"></td>
+                    <td data-bind="text: gha"></td><td data-bind="text: dec"></td><td data-bind="text: residual"></td>
+                    <td data-bind="text: state"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- /ko -->
+</main>
+
+<main class="single devicelog" data-bind="visible: view() === 'log', with: deviceLog">
+    <div class="actions">
+        <h2>Device log</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+        <label><input type="checkbox" data-bind="checked: errorsOnly"> Errors only</label>
+        <label><input type="checkbox" data-bind="checked: withScreen"> The screen too</label>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <p data-bind="text: summary"></p>
+    <pre class="log" data-bind="foreach: shown"><span data-bind="text: text + '\n', css: { error: error, boot: boot }"></span></pre>
+</main>
+
 <main class="single wifi" data-bind="visible: view() === 'wifi', with: wifi">
     <h2>WiFi</h2>
     <p class="status-line" data-bind="visible: status, text: status"></p>

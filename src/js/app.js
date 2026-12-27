@@ -88,13 +88,17 @@
             self.selected(entry);
         };
 
-        // The views: the files, the deviation card, the licences, the WiFi
-        self.views = [{ key: "files", title: "Files" }, { key: "deviation", title: "Deviation card" },
-            { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
+        // The views: the files, the voyage, the time log, the deviation card, the device's log, the licences, the WiFi
+        self.views = [{ key: "files", title: "Files" }, { key: "voyage", title: "Voyage" },
+            { key: "times", title: "Time log" }, { key: "deviation", title: "Deviation card" },
+            { key: "log", title: "Device log" }, { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
         self.view = ko.observable("files");
         self.deviation = new NaviDeviation.Model();
         self.licences = new NaviLicences.Model(self.files, readText);
         self.wifi = new NaviWifi.Model();
+        self.times = new NaviTimes.Model();
+        self.voyage = new NaviVoyage.Model();
+        self.deviceLog = new NaviDeviceLog.Model(self.files);
 
         self.show = function (view) {
             self.view(view.key);
@@ -109,6 +113,19 @@
 
             if (view.key === "wifi") {
                 self.wifi.load();
+            }
+
+            // Read once when first shown; Read it again for later
+            if (view.key === "times" && !self.times.log() && !self.times.busy()) {
+                self.times.load();
+            }
+
+            if (view.key === "voyage" && !self.voyage.voyage() && !self.voyage.busy()) {
+                self.voyage.load();
+            }
+
+            if (view.key === "log" && !self.deviceLog.total() && !self.deviceLog.busy()) {
+                self.deviceLog.load();
             }
         };
 

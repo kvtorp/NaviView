@@ -100,3 +100,16 @@ form.network label { display: flex; gap: 0.6em; align-items: center; }
 form.network input { font: inherit; padding: 0.2em 0.4em; width: 18em; background: #0b0f13; color: inherit;
     border: 1px solid #4b5a68; border-radius: 0.3em; }
 body.night form.network input { background: #000; border-color: #5a120c; }
+
+/* The voyage's chart, the time log, the device's log */
+svg .track { stroke-width: 1.5; stroke-dasharray: 6 4; }
+svg .spread { fill: none; stroke: #8cc4ff; stroke-width: 1; opacity: 0.6; }
+.curve-box svg.chart { max-width: 60em; }
+tr.pick { cursor: pointer; }
+pre.log { font-size: 0.8em; line-height: 1.35; white-space: pre-wrap; word-break: break-all; }
+pre.log .error { color: #ff7a6e; font-weight: bold; }
+pre.log .boot { color: #8cc4ff; }
+.actions label { display: flex; gap: 0.3em; align-items: center; }
+body.night svg .spread { stroke: #8a1a12; }
+body.night pre.log .error { color: #ff4a3a; text-decoration: underline; }
+body.night pre.log .boot { color: #d02a1e; }

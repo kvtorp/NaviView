@@ -19,10 +19,16 @@ little goes over the WiFi, and the page stays small.
 - **Deviation card:** the deviation curve as the device fits it to its compass log (`/api/deviation`): the table by
   the compass heading at 15 degrees and the table to steer by, the curve round the compass with the observations
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.
+- **Voyage:** the result log (`/api/voyage`), every calculation in the order made, on a Mercator chart fitted to the
+  fixes with their CEP50, and in a table; a result's sights on request, with GHA and declination to redo it by hand.
+- **Time log:** every time sight (`/api/times`), the watch's time, the time the sky gave and the watch's error, and the
+  watch's rate as the device fits it.
+- **Device log:** the device's log on the card, the errors marked.
+- **WiFi:** the home network the device joins first (`/api/network`).
 - **Licences:** those of everything in the firmware, which the device carries and gives as asked (`/api/licences`,
   `/licences/<name>`), the card's, read from its files, and the page's own.
 
-Next (NaviPuter's todo, section 4): the logs, the voyage, large planispheres.
+Next (NaviPuter's todo, section 4): large planispheres.
 
 ## Building
 
