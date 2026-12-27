@@ -123,6 +123,41 @@
     <pre class="text" data-bind="visible: shownName, text: shownText"></pre>
 </main>
 
+<main class="single sky" data-bind="visible: view() === 'sky', with: sky">
+    <div class="actions">
+        <h2>Sky</h2>
+        <button data-bind="click: load, disable: busy">The plan's</button>
+        <button data-bind="click: step(-60), disable: busy() || !sky()">− 1 h</button>
+        <button data-bind="click: step(-10), disable: busy() || !sky()">− 10 min</button>
+        <button data-bind="click: step(10), disable: busy() || !sky()">+ 10 min</button>
+        <button data-bind="click: step(60), disable: busy() || !sky()">+ 1 h</button>
+        <label><input type="checkbox" data-bind="checked: names"> Every star's name</label>
+    </div>
+    <form class="network place" data-bind="submit: place">
+        <label>From latitude <input data-bind="textInput: latitude" placeholder="36.5" inputmode="decimal"></label>
+        <label>longitude <input data-bind="textInput: longitude" placeholder="-4.9" inputmode="decimal"></label>
+        <button type="submit" data-bind="disable: busy() || !sky()">Place the sky there</button>
+    </form>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <p data-bind="text: situation"></p>
+    <p class="marked-body" data-bind="visible: markedBody, text: markedBody"></p>
+    <div class="sky-box" data-bind="html: svg, click: clicked"></div>
+    <p data-bind="visible: svg">The zenith at the centre, the horizon the outer circle, north up and east to the left,
+        as the sky is seen overhead; below 5° the sights are poor. Bodies in the plan stand out; the plan is made on
+        the device. A body clicked, or a row, is marked.</p>
+    <div class="scroll" data-bind="visible: list().length">
+        <table class="records">
+            <thead><tr><th>Body</th><th>Sextant</th><th>Azimuth</th><th></th></tr></thead>
+            <tbody data-bind="foreach: list">
+                <tr class="pick" data-bind="css: rowClass, click: $parent.mark">
+                    <td data-bind="text: name"></td><td data-bind="text: altitude"></td><td data-bind="text: azimuth"></td>
+                    <td data-bind="text: planned"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
 <main class="single times" data-bind="visible: view() === 'times', with: times">
     <div class="actions">
         <h2>Time log</h2>

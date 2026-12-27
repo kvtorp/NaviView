@@ -21,6 +21,9 @@ little goes over the WiFi, and the page stays small.
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.
 - **Voyage:** the result log (`/api/voyage`), every calculation in the order made, on a Mercator chart fitted to the
   fixes with their CEP50, and in a table; a result's sights on request, with GHA and declination to redo it by hand.
+- **Sky:** the planisphere, large (`/api/sky`): the bodies above the sea horizon as the device places them, the
+  asterisms, the plan's bodies standing out; the plan's time and place, stepped by the hour or ten minutes, or
+  another place.
 - **Time log:** every time sight (`/api/times`), the watch's time, the time the sky gave and the watch's error, and the
   watch's rate as the device fits it.
 - **Device log:** the device's log on the card, the errors marked.
@@ -28,7 +31,7 @@ little goes over the WiFi, and the page stays small.
 - **Licences:** those of everything in the firmware, which the device carries and gives as asked (`/api/licences`,
   `/licences/<name>`), the card's, read from its files, and the page's own.
 
-Next (NaviPuter's todo, section 4): large planispheres.
+Next: planning with the mouse, the plan written back (NaviPuter's todo 4.4).
 
 ## Building
 

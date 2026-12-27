@@ -113,3 +113,36 @@ pre.log .boot { color: #8cc4ff; }
 body.night svg .spread { stroke: #8a1a12; }
 body.night pre.log .error { color: #ff4a3a; text-decoration: underline; }
 body.night pre.log .boot { color: #d02a1e; }
+
+/* The sky: as the device draws it, larger */
+.sky-box svg { width: 100%; max-width: 54em; height: auto; }
+svg.sky .low { fill: #3a0d0d; }
+svg.sky .sky-disc { fill: #101418; }
+svg.sky .asterism { stroke: #4e6a86; stroke-width: 1.2; }
+svg.sky .body path { stroke: #e8edf2; stroke-width: 2; }
+svg.sky .body rect, svg.sky .body.sun circle { fill: #e8edf2; }
+svg.sky .body.moon circle { fill: none; stroke: #e8edf2; stroke-width: 2.5; }
+svg.sky .body.planned path { stroke: #7fd48a; stroke-width: 3; }
+svg.sky .body.planned rect, svg.sky .body.planned.sun circle { fill: #7fd48a; }
+svg.sky .body.planned.moon circle { stroke: #7fd48a; }
+svg.sky .hit { fill: transparent; }
+svg.sky .body { cursor: pointer; }
+svg.sky .name { fill: #a9b6c2; font-size: 15px; }
+svg.sky .name.planned { fill: #7fd48a; }
+svg.sky .compass { font-size: 20px; font-weight: bold; }
+svg.sky .outline { fill: none; stroke: #8cc4ff; stroke-width: 2.5; }
+.marked-body { font-weight: bold; }
+tr.planned-row td { color: #7fd48a; }
+body.night svg.sky .low { fill: #1a0000; }
+body.night svg.sky .sky-disc { fill: #000; }
+body.night svg.sky .asterism { stroke: #4a0e08; }
+body.night svg.sky .body path { stroke: #d02a1e; }
+body.night svg.sky .body rect, body.night svg.sky .body.sun circle { fill: #d02a1e; }
+body.night svg.sky .body.moon circle { stroke: #d02a1e; }
+body.night svg.sky .body.planned path { stroke: #ff8a2a; }
+body.night svg.sky .body.planned rect { fill: #ff8a2a; }
+body.night svg.sky .name { fill: #8a1a12; }
+body.night svg.sky .name.planned, body.night tr.planned-row td { fill: #ff8a2a; color: #ff8a2a; }
+body.night svg.sky .outline { stroke: #ff4a3a; }
+form.network.place { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 0.5em; }
+form.network.place input { width: 7em; }
