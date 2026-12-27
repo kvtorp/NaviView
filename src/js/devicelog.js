@@ -40,13 +40,71 @@ const NaviDeviceLog = (function () {
                 "; " + errors + " errors among them.";
         });
 
+        // Where the log goes, as Device > Settings > Logging chooses: the card's file, Serial, or nowhere
+        self.state = ko.observable(null);
+        self.destination = ko.observable("");
+
+        self.goes = ko.pureComputed(function () {
+            const s = self.state();
+
+            if (!s) {
+                return "";
+            }
+
+            const kb = (s.size / 1024).toFixed(s.size < 10240 ? 1 : 0);
+            return "The device logs to " + s.goes + (s.goes !== s.chosen ? " (" + s.chosen + " chosen, not to be had)" :
+                "") + "; the file on the card " + (s.present ? "holds " + kb + " KB." : "is not there.");
+        });
+
+        function logState(answer) {
+            self.state(answer);
+            self.destination(answer.chosen.toLowerCase());
+        }
+
+        function askLog(query) {
+            return fetch("/api/log" + (query ? "?" + query : ""), query ? { method: "POST" } : {}).then(function (r) {
+                if (!r.ok) {
+                    return r.text().then(function (text) { throw new Error(text || r.status); });
+                }
+                return r.json();
+            }).then(logState);
+        }
+
+        // The radio clicked, by its own value: the click comes before checked has set the observable
+        self.choose = function (model, event) {
+            askLog("destination=" + event.target.value).then(function () {
+                self.status("The device logs to " + self.state().goes + " from now on");
+            }).catch(function (problem) {
+                self.status("Not changed: " + problem.message);
+            });
+            return true;
+        };
+
+        self.clear = function () {
+            const s = self.state();
+
+            if (!window.confirm("Clear the device's log on the card" + (s && s.present ? ", " +
+                (s.size / 1024).toFixed(0) + " KB" : "") + "?")) {
+                return;
+            }
+
+            askLog("do=clear").then(function () {
+                self.lines([]);
+                self.total(0);
+                self.status("The log cleared");
+            }).catch(function (problem) {
+                self.status("Not cleared: " + problem.message);
+            });
+        };
+
         self.load = function () {
             self.busy(true);
             self.status("Reading the device's log");
+            askLog("").catch(function () {});
 
             fetch("/files" + LOG_PATH).then(function (response) {
                 if (response.status === 404) {
-                    throw new Error("there is none: Device > Maintenance > Logging, SD, makes one");
+                    throw new Error("there is none: logging to SD, above or on the device, makes one");
                 }
                 if (!response.ok) {
                     throw new Error("the device answered " + response.status);

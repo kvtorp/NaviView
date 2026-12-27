@@ -236,7 +236,9 @@
     <div class="actions">
         <h2>Voyage</h2>
         <button data-bind="click: load, disable: busy">Read it again</button>
+        <button data-bind="click: loadEarlier, visible: earlier, disable: busy, text: 'The ' + earlier() + ' before'"></button>
         <label><input type="checkbox" data-bind="checked: fixesOnly"> Fixes only</label>
+        <button data-bind="click: clear, disable: busy() || !voyage() || !voyage().count">Clear the result log</button>
     </div>
     <p class="status-line" data-bind="visible: status, text: status"></p>
     <p data-bind="text: summary"></p>
@@ -283,6 +285,14 @@
         <label><input type="checkbox" data-bind="checked: withScreen"> The screen too</label>
     </div>
     <p class="status-line" data-bind="visible: status, text: status"></p>
+    <div class="actions" data-bind="visible: state">
+        <span>Log to</span>
+        <label><input type="radio" value="sd" data-bind="checked: destination, click: choose"> the card</label>
+        <label><input type="radio" value="serial" data-bind="checked: destination, click: choose"> Serial</label>
+        <label><input type="radio" value="none" data-bind="checked: destination, click: choose"> nowhere</label>
+        <button data-bind="click: clear, disable: !state() || !state().present">Clear the log</button>
+    </div>
+    <p data-bind="text: goes"></p>
     <p data-bind="text: summary"></p>
     <pre class="log" data-bind="foreach: shown"><span data-bind="text: text + '\n', css: { error: error, boot: boot }"></span></pre>
 </main>

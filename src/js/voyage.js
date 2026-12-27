@@ -154,6 +154,9 @@ const NaviVoyage = (function () {
         return (2 * Math.atan(Math.exp(y * Math.PI / 180)) - Math.PI / 2) * 180 / Math.PI;
     }
 
+    // The results asked for at once: the latest first, earlier ones on request
+    const PAGE = 200;
+
     function Model() {
         const self = this;
         self.voyage = ko.observable(null);
@@ -175,8 +178,9 @@ const NaviVoyage = (function () {
             }
 
             const fixes = v.results.filter(function (r) { return r.placed; }).length;
-            return v.count + " calculations in the result log, " + fixes + " of them fixes; history copy " + v.place +
-                ".";
+            const shown = v.from > 0 ? "; the latest " + v.results.length + " shown, " + fixes + " of them fixes" :
+                ", " + fixes + " of them fixes";
+            return v.count + " calculations in the result log" + shown + "; history copy " + v.place + ".";
         });
 
         self.rows = ko.pureComputed(function () {
@@ -202,20 +206,91 @@ const NaviVoyage = (function () {
             return v ? chart(v.results, self.selected()) : "";
         });
 
-        self.load = function () {
-            self.busy(true);
-            self.status("Asking the device for its result log");
-
-            fetch("/api/voyage").then(function (response) {
+        function ask(query) {
+            return fetch("/api/voyage?" + query).then(function (response) {
                 if (!response.ok) {
                     throw new Error("the device answered " + response.status);
                 }
                 return response.json();
-            }).then(function (voyage) {
+            });
+        }
+
+        // The latest PAGE results first: a voyage's log runs long, and the device reads each by its index
+        self.load = function () {
+            self.busy(true);
+            self.status("Asking the device for its result log");
+
+            ask("last=" + PAGE).then(function (voyage) {
                 self.voyage(voyage);
                 self.status("");
             }).catch(function (problem) {
                 self.status("The result log could not be read: " + problem.message);
+            }).finally(function () {
+                self.busy(false);
+            });
+        };
+
+        self.earlier = ko.pureComputed(function () {
+            const v = self.voyage();
+            return v && v.from > 0 ? Math.min(PAGE, v.from) : 0;
+        });
+
+        // The page before the ones shown, put in front of them
+        self.loadEarlier = function () {
+            const v = self.voyage();
+            const from = Math.max(0, v.from - PAGE);
+            self.busy(true);
+            self.status("Asking the device for results " + (from + 1) + " to " + v.from);
+
+            ask("from=" + from + "&count=" + (v.from - from)).then(function (page) {
+                const now = self.voyage();
+                self.voyage(Object.assign({}, now, { from: page.from, results: page.results.concat(now.results) }));
+                self.status("");
+            }).catch(function (problem) {
+                self.status("The earlier results could not be read: " + problem.message);
+            }).finally(function () {
+                self.busy(false);
+            });
+        };
+
+        /*
+         * The result log cleared, every copy (the user, 2026-12-27): guarded more than by a question, as it is the
+         * voyage's record. The device shows a code on its own screen, which is typed here; one try, two minutes
+         */
+        self.clear = function () {
+            const v = self.voyage();
+
+            if (!window.confirm("Clear the result log, every copy of it on the card and in the flash" +
+                (v && v.count ? ", " + v.count + " calculations" : "") + "? The device will show a code to type here.")) {
+                return;
+            }
+
+            self.busy(true);
+            fetch("/api/results?do=ask", { method: "POST" }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error("the device answered " + response.status);
+                }
+                return response.json();
+            }).then(function () {
+                const code = window.prompt("The code on the device's screen, six digits; within two minutes:");
+
+                if (code === null) {
+                    self.status("The result log kept: no code typed (the device's code runs out by itself)");
+                    return null;
+                }
+
+                return fetch("/api/results?do=clear&code=" + encodeURIComponent(code.replace(/\s/g, "")),
+                    { method: "POST" }).then(function (response) {
+                    if (!response.ok) {
+                        return response.text().then(function (text) { throw new Error(text || response.status); });
+                    }
+                    self.status("The result log cleared");
+                    self.selected(null);
+                    self.sights([]);
+                    return ask("last=" + PAGE).then(function (voyage) { self.voyage(voyage); });
+                });
+            }).catch(function (problem) {
+                self.status("The result log was not cleared: " + problem.message);
             }).finally(function () {
                 self.busy(false);
             });

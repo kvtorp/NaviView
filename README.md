@@ -21,6 +21,7 @@ little goes over the WiFi, and the page stays small.
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.
 - **Voyage:** the result log (`/api/voyage`), every calculation in the order made, on a Mercator chart fitted to the
   fixes with their CEP50, and in a table; a result's sights on request, with GHA and declination to redo it by hand.
+  The latest 200 first, earlier ones on request. Cleared, every copy, only by a code the device shows on its screen.
 - **Sky:** the planisphere, large (`/api/sky`): the bodies above the sea horizon as the device places them, the
   asterisms, the plan's bodies standing out; the plan's time and place, stepped by the hour or ten minutes, or
   another place. A body marked goes into the plan or out of it, as Enter does on the device's planisphere.
@@ -29,12 +30,13 @@ little goes over the WiFi, and the page stays small.
   waypoint chosen by name (`/api/waypoints`); the plan cleared. The device makes each change.
 - **Time log:** every time sight (`/api/times`), the watch's time, the time the sky gave and the watch's error, and the
   watch's rate as the device fits it.
-- **Device log:** the device's log on the card, the errors marked.
+- **Device log:** the device's log on the card, the errors marked; where the device logs (`/api/log`), and the
+  card's log cleared after a question.
 - **WiFi:** the home network the device joins first (`/api/network`).
 - **Licences:** those of everything in the firmware, which the device carries and gives as asked (`/api/licences`,
   `/licences/<name>`), the card's, read from its files, and the page's own.
 
-Next: the logs' controls and paging, and the licences from the card (NaviPuter's info/web-view.md).
+Next: the licences from the card (NaviPuter's info/web-view.md).
 
 ## Building
 
