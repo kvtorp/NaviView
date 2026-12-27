@@ -54,6 +54,9 @@ main.single { display: block; max-width: 70em; }
 pre.text { white-space: pre-wrap; font-size: 0.85em; background: #161c22; padding: 0.8em; border-radius: 0.3em; }
 .readme h2, .readme h3, .readme h4 { margin-top: 1.2em; }
 table.licences { font-size: 0.85em; }
+/* A licence opened below its row, or its paragraph: long ones scroll within, so the table stays in view */
+.readme .licence-open pre.text, .readme pre.licence-open { max-height: 60vh; overflow: auto; margin: 0.4em 0; }
+table.licences pre.text { font-size: 1em; }
 a { color: #8cc4ff; }
 .curve-box svg { width: 100%; max-width: 54em; height: auto; }
 .curve-box svg.polar { max-width: 32em; }
