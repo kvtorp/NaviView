@@ -2,8 +2,9 @@
  * The planisphere, large (/api/sky, todo 4.4): the sky the device places with its own planisphere's code, drawn as the
  * device draws it, the zenith at the centre and the horizon the outer circle, north up and east to the left as the
  * sky is seen overhead, altitude falling off evenly to the horizon. The plan's time and place, or now at the origin;
- * the time stepped and the place changed here, the device placing the bodies again each time. Read only: the plan is
- * changed on the device.
+ * the time stepped and the place changed here, the device placing the bodies again each time. A body marked goes into
+ * the plan or out of it as Enter does on the device's planisphere: the plan's own sky changes the plan, another sky
+ * a bodies-only plan, as the device's given skies do, after a question if a plan for a time and place would go.
  */
 
 const NaviSky = (function () {
@@ -104,6 +105,10 @@ const NaviSky = (function () {
         // What was asked last: a Julian date, a place, or nothing for the plan's
         let askedTime = null;
         let askedPlace = null;
+        // The plan's own sky, as first read: not stepped nor moved
+        let own = true;
+        // Told when the plan changes, as the Plan view
+        self.changed = null;
 
         self.svg = ko.pureComputed(function () {
             const sky = self.sky();
@@ -178,7 +183,58 @@ const NaviSky = (function () {
         self.load = function () {
             askedTime = null;
             askedPlace = null;
-            ask();
+            own = true;
+            return ask();
+        };
+
+        self.markedPlanned = ko.pureComputed(function () {
+            const sky = self.sky();
+            const b = sky ? sky.bodies.find(function (x) { return x.body === self.marked(); }) : null;
+            return b ? b.planned : false;
+        });
+
+        // The marked body into the plan or out of it, by the device; the sky read again to show it
+        self.toggle = function () {
+            const body = self.marked();
+            const sky = self.sky();
+
+            if (body === null || !sky) {
+                return;
+            }
+
+            let query = "do=toggle&body=" + body;
+
+            if (!own) {
+                query += "&jd=" + sky.situation.julianDate.toFixed(6) + "&lat=" + sky.situation.latitude.toFixed(5) +
+                    "&lon=" + sky.situation.longitude.toFixed(5);
+            }
+
+            self.busy(true);
+            self.status("The device is changing the plan");
+
+            NaviPlan.post(query).then(function (answer) {
+                if (answer.question === undefined) {
+                    return answer;
+                }
+
+                return window.confirm(answer.question) ? NaviPlan.post(query + "&replace=1") : null;
+            }).then(function (plan) {
+                self.busy(false);
+
+                if (plan === null) {
+                    self.status("The plan kept as it was");
+                    return;
+                }
+
+                if (self.changed) {
+                    self.changed();
+                }
+
+                return own ? self.load() : ask();
+            }).catch(function (problem) {
+                self.busy(false);
+                self.status("The plan was not changed: " + problem.message);
+            });
         };
 
         // Steps of the time, minutes
@@ -186,6 +242,7 @@ const NaviSky = (function () {
             return function () {
                 if (self.sky()) {
                     askedTime = self.sky().situation.julianDate + minutes / 1440;
+                    own = false;
                     ask();
                 }
             };
@@ -202,6 +259,7 @@ const NaviSky = (function () {
             }
 
             askedPlace = [lat, lon];
+            own = false;
             ask();
         };
 

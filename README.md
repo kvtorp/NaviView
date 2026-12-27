@@ -23,7 +23,10 @@ little goes over the WiFi, and the page stays small.
   fixes with their CEP50, and in a table; a result's sights on request, with GHA and declination to redo it by hand.
 - **Sky:** the planisphere, large (`/api/sky`): the bodies above the sea horizon as the device places them, the
   asterisms, the plan's bodies standing out; the plan's time and place, stepped by the hour or ten minutes, or
-  another place.
+  another place. A body marked goes into the plan or out of it, as Enter does on the device's planisphere.
+- **Plan:** the observation plan (`/api/plan`), changed with the device's own choices: a new plan for now at the
+  origin, for another time and place, or of bodies only; a body added by name (`/api/bodies`) or taken out; a
+  waypoint chosen by name (`/api/waypoints`); the plan cleared. The device makes each change.
 - **Time log:** every time sight (`/api/times`), the watch's time, the time the sky gave and the watch's error, and the
   watch's rate as the device fits it.
 - **Device log:** the device's log on the card, the errors marked.
@@ -31,7 +34,7 @@ little goes over the WiFi, and the page stays small.
 - **Licences:** those of everything in the firmware, which the device carries and gives as asked (`/api/licences`,
   `/licences/<name>`), the card's, read from its files, and the page's own.
 
-Next: planning with the mouse, the plan written back (NaviPuter's todo 4.4).
+Next: the logs' controls and paging, and the licences from the card (NaviPuter's info/web-view.md).
 
 ## Building
 

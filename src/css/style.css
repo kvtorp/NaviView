@@ -100,6 +100,7 @@ form.network label { display: flex; gap: 0.6em; align-items: center; }
 form.network input { font: inherit; padding: 0.2em 0.4em; width: 18em; background: #0b0f13; color: inherit;
     border: 1px solid #4b5a68; border-radius: 0.3em; }
 body.night form.network input { background: #000; border-color: #5a120c; }
+form.network input[type=radio] { width: auto; }
 
 /* The voyage's chart, the time log, the device's log */
 svg .track { stroke-width: 1.5; stroke-dasharray: 6 4; }

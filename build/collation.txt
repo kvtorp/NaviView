@@ -10,6 +10,7 @@ src/js/wifi.js
 src/js/times.js
 src/js/voyage.js
 src/js/sky.js
+src/js/plan.js
 src/js/devicelog.js
 src/js/app.js
 src/html/end.html

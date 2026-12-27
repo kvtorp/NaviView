@@ -90,6 +90,7 @@
 
         // The views: the files, the voyage, the sky, the time log, the deviation card, the device's log, the licences, the WiFi
         self.views = [{ key: "files", title: "Files" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
+            { key: "plan", title: "Plan" },
             { key: "times", title: "Time log" }, { key: "deviation", title: "Deviation card" },
             { key: "log", title: "Device log" }, { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
         self.view = ko.observable("files");
@@ -98,6 +99,18 @@
         self.wifi = new NaviWifi.Model();
         self.times = new NaviTimes.Model();
         self.sky = new NaviSky.Model();
+        self.plan = new NaviPlan.Model();
+        // A change in one shown in the other, once each has been read
+        self.sky.changed = function () {
+            if (self.plan.plan()) {
+                self.plan.load();
+            }
+        };
+        self.plan.changed = function () {
+            if (self.sky.sky()) {
+                self.sky.load();
+            }
+        };
         self.voyage = new NaviVoyage.Model();
         self.deviceLog = new NaviDeviceLog.Model(self.files);
 
@@ -123,6 +136,10 @@
 
             if (view.key === "sky" && !self.sky.sky() && !self.sky.busy()) {
                 self.sky.load();
+            }
+
+            if (view.key === "plan" && !self.plan.plan() && !self.plan.busy()) {
+                self.plan.load();
             }
 
             if (view.key === "voyage" && !self.voyage.voyage() && !self.voyage.busy()) {

@@ -140,11 +140,16 @@
     </form>
     <p class="status-line" data-bind="visible: status, text: status"></p>
     <p data-bind="text: situation"></p>
-    <p class="marked-body" data-bind="visible: markedBody, text: markedBody"></p>
+    <div class="actions" data-bind="visible: markedBody">
+        <p class="marked-body" data-bind="text: markedBody"></p>
+        <button data-bind="click: toggle, disable: busy, text: markedPlanned() ? 'Out of the plan' : 'Into the plan'"></button>
+    </div>
     <div class="sky-box" data-bind="html: svg, click: clicked"></div>
     <p data-bind="visible: svg">The zenith at the centre, the horizon the outer circle, north up and east to the left,
-        as the sky is seen overhead; below 5° the sights are poor. Bodies in the plan stand out; the plan is made on
-        the device. A body clicked, or a row, is marked.</p>
+        as the sky is seen overhead; below 5° the sights are poor. Bodies in the plan stand out. A body clicked, or a
+        row, is marked, and goes into the plan or out of it as Enter does on the device's planisphere: in the plan's own
+        sky the plan changes; in a sky stepped or moved away from it, a plan of bodies only, as the device's twilight
+        skies make, after a question if that replaces a plan for a time and place.</p>
     <div class="scroll" data-bind="visible: list().length">
         <table class="records">
             <thead><tr><th>Body</th><th>Sextant</th><th>Azimuth</th><th></th></tr></thead>
@@ -156,6 +161,49 @@
             </tbody>
         </table>
     </div>
+</main>
+
+<main class="single plan" data-bind="visible: view() === 'plan', with: plan">
+    <div class="actions">
+        <h2>Plan</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+        <button data-bind="click: clear, disable: busy() || !plan() || !plan().exists">Clear the plan</button>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <p data-bind="text: situation"></p>
+    <div class="scroll" data-bind="visible: rows().length">
+        <table class="records">
+            <thead><tr><th></th><th>Body</th><th>Sextant</th><th>Azimuth</th><th></th><th></th></tr></thead>
+            <tbody data-bind="foreach: rows">
+                <tr>
+                    <td data-bind="text: order"></td><td data-bind="text: name"></td><td data-bind="text: altitude"></td>
+                    <td data-bind="text: azimuth"></td><td data-bind="text: below"></td>
+                    <td><button data-bind="click: $parent.remove, disable: $parent.busy">Take out</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <form class="network" data-bind="submit: add, visible: plan() && plan().exists">
+        <label>Add a body <input list="plan-bodies" data-bind="textInput: bodyName" placeholder="Vega"></label>
+        <datalist id="plan-bodies" data-bind="foreach: bodies"><option data-bind="value: name"></option></datalist>
+        <button type="submit" data-bind="disable: busy">Add it</button>
+    </form>
+    <h3>A new plan</h3>
+    <form class="network" data-bind="submit: make">
+        <label><input type="radio" value="now" data-bind="checked: when"> Now, at the origin</label>
+        <label><input type="radio" value="then" data-bind="checked: when"> Another time and place</label>
+        <label data-bind="visible: when() === 'then'">Date <input type="date" data-bind="value: date"></label>
+        <label data-bind="visible: when() === 'then'">Time, UTC <input data-bind="textInput: time" placeholder="18:30"></label>
+        <label data-bind="visible: when() === 'then'">At <select data-bind="options: places, optionsText: 'text',
+            optionsValue: 'key', value: place"></select></label>
+        <label data-bind="visible: when() === 'then' &amp;&amp; place() === 'waypoint'">Waypoint
+            <input list="plan-waypoints" data-bind="textInput: waypointName" placeholder="Gibraltar"></label>
+        <datalist id="plan-waypoints" data-bind="foreach: waypoints"><option data-bind="value: name"></option></datalist>
+        <label><input type="radio" value="none" data-bind="checked: when"> Neither: bodies only</label>
+        <button type="submit" data-bind="disable: busy">Make the plan</button>
+    </form>
+    <p>The same choices as Sky &gt; Plan on the device; each change is made by the device, which places the bodies for
+        the plan's time and place. Bodies go in from the Sky view too, as from the device's planisphere.</p>
 </main>
 
 <main class="single times" data-bind="visible: view() === 'times', with: times">
