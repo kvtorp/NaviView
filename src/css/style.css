@@ -101,11 +101,13 @@ body.night svg .axis, body.night table.card th { fill: #8a1a12; color: #8a1a12; 
 /* The home network: a field a line */
 form.network { display: grid; grid-template-columns: max-content; gap: 0.6em; }
 form.network label { display: flex; gap: 0.6em; align-items: center; }
-form.network input, .state-values input:not([type]) { font: inherit; padding: 0.2em 0.4em; width: 18em; background: #0b0f13; color: inherit;
+form.network input, .state-values input:not([type]), main select, .actions input:not([type]) { font: inherit; padding: 0.2em 0.4em; width: 18em; background: #0b0f13; color: inherit;
     border: 1px solid #4b5a68; border-radius: 0.3em; }
-body.night form.network input, body.night .state-values input:not([type]) { background: #000; border-color: #5a120c; }
+body.night form.network input, body.night .state-values input:not([type]), body.night main select, body.night .actions input:not([type]) { background: #000; border-color: #5a120c; }
 form.network input[type=radio] { width: auto; }
 .state-values input:not([type]) { width: 9em; }
+main select { width: auto; }
+.actions input:not([type]) { width: 12em; }
 
 /* The voyage's chart, the time log, the device's log */
 svg .track { stroke-width: 1.5; stroke-dasharray: 6 4; }

@@ -289,6 +289,182 @@
     <!-- /ko -->
 </main>
 
+<main class="single waypoints" data-bind="visible: view() === 'waypoints', with: waypoints">
+    <div class="actions">
+        <h2>Waypoints</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+
+    <h3>Origin and destination</h3>
+    <table class="fields state-values">
+        <tbody data-bind="foreach: placeRows">
+        <tr>
+            <th data-bind="text: title"></th>
+            <td data-bind="text: position"></td>
+            <td data-bind="text: description"></td>
+            <td data-bind="text: provenance"></td>
+            <td><a target="_blank" rel="noopener" data-bind="visible: set, attr: { href: map }">Map</a></td>
+            <td>
+                <!-- ko if: key !== 'fix' -->
+                <button data-bind="click: $parent.fromFix(key), disable: $parent.busy">From the fix</button>
+                <button data-bind="click: $parent.clearPlace, disable: $parent.busy() || !set">Clear</button>
+                <!-- /ko -->
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <form class="network place" data-bind="submit: setPlace">
+        <select data-bind="value: placeWhich">
+            <option value="origin">Origin</option>
+            <option value="destination">Destination</option>
+        </select>
+        <label>Latitude <input data-bind="textInput: placeLatitude" placeholder="36 08.4 N"></label>
+        <label>Longitude <input data-bind="textInput: placeLongitude" placeholder="5 21.0 W"></label>
+        <button type="submit" data-bind="disable: busy">Set</button>
+    </form>
+
+    <h3>My waypoints</h3>
+    <form class="network place" data-bind="submit: keep">
+        <label>Name <input data-bind="textInput: name" maxlength="16"></label>
+        <label>Latitude <input data-bind="textInput: latitude" placeholder="36 08.4 N"></label>
+        <label>Longitude <input data-bind="textInput: longitude" placeholder="5 21.0 W"></label>
+        <button type="submit" data-bind="disable: busy, text: editing() ? 'Change WP' + editing().number : 'Add'"></button>
+        <button type="button" data-bind="visible: editing, click: cancelEdit">Cancel</button>
+    </form>
+    <form class="network place" data-bind="submit: save('fix')">
+        <label>Save as <input data-bind="textInput: saveName" maxlength="16" placeholder="Name"></label>
+        <button type="submit" data-bind="disable: busy">The fix</button>
+        <button type="button" data-bind="click: save('origin'), disable: busy">The origin</button>
+    </form>
+    <div class="actions">
+        <label>Find <input data-bind="textInput: filter" placeholder="Name"></label>
+        <span data-bind="text: shown().length + ' of ' + waypoints().length"></span>
+    </div>
+    <div class="scroll" data-bind="visible: shown().length">
+        <table class="records">
+            <thead><tr><th>WP</th><th>Name</th><th>Description</th><th>Position</th><th></th><th></th></tr></thead>
+            <tbody data-bind="foreach: shown">
+                <tr>
+                    <td data-bind="text: number"></td><td data-bind="text: name"></td>
+                    <td data-bind="text: description"></td><td data-bind="text: position"></td>
+                    <td><a target="_blank" rel="noopener" data-bind="attr: { href: map }">Map</a></td>
+                    <td>
+                        <button data-bind="click: $parent.waypointTo('origin'), disable: $parent.busy">Origin</button>
+                        <button data-bind="click: $parent.waypointTo('destination'), disable: $parent.busy">Destination</button>
+                        <button data-bind="click: $parent.edit, disable: $parent.busy">Change</button>
+                        <button data-bind="click: $parent.remove, disable: $parent.busy">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Background</h3>
+    <p data-bind="visible: !collections().length">No collections on the card.</p>
+    <form class="network place" data-bind="visible: collections().length, submit: search">
+        <select data-bind="options: collections, optionsText: function (c) { return c.title + ', ' + c.count; },
+            optionsValue: 'c', value: collectionNumber"></select>
+        <label>Name begins <input data-bind="textInput: find, disable: collection() &amp;&amp; !collection().named"></label>
+        <button type="submit" data-bind="disable: busy, text: find().trim() ? 'Find' : 'List'"></button>
+        <button type="button" data-bind="click: page(-200), enable: canPage(-1) &amp;&amp; !busy()">Before</button>
+        <button type="button" data-bind="click: page(200), enable: canPage(1) &amp;&amp; !busy()">After</button>
+        <span data-bind="text: pageText"></span>
+    </form>
+    <div class="scroll" data-bind="visible: foundPlaces().length">
+        <table class="records">
+            <thead><tr><th>Name</th><th>Description</th><th>Position</th><th></th><th></th></tr></thead>
+            <tbody data-bind="foreach: foundPlaces">
+                <tr>
+                    <td data-bind="text: name"></td><td data-bind="text: description"></td>
+                    <td data-bind="text: position"></td>
+                    <td><a target="_blank" rel="noopener" data-bind="attr: { href: map }">Map</a></td>
+                    <td>
+                        <button data-bind="click: $parent.collectionTo('origin'), disable: $parent.busy">Origin</button>
+                        <button data-bind="click: $parent.collectionTo('destination'), disable: $parent.busy">Destination</button>
+                        <button data-bind="click: $parent.copy, disable: $parent.busy">Copy to mine</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<main class="single routes" data-bind="visible: view() === 'routes', with: routes">
+    <div class="actions">
+        <h2>Routes</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <div class="scroll" data-bind="visible: routes().length">
+        <table class="records">
+            <thead><tr><th>R</th><th>Name</th><th></th></tr></thead>
+            <tbody data-bind="foreach: routes">
+                <tr class="pick" data-bind="click: $parent.select, css: { selected: $parent.selectedSlot() === slot }">
+                    <td data-bind="text: number"></td><td data-bind="text: name"></td>
+                    <td data-bind="text: $parent.summary($data)"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <form class="network place" data-bind="submit: make">
+        <label>New route <input data-bind="textInput: newName" maxlength="16" placeholder="Name"></label>
+        <button type="submit" data-bind="disable: busy">Make</button>
+    </form>
+
+    <!-- ko with: selected -->
+    <div class="actions">
+        <h3 data-bind="text: 'R' + number + ' ' + name"></h3>
+        <button data-bind="click: $parent.next, visible: active, disable: $parent.busy">Next leg</button>
+        <button data-bind="click: $parent.stop, visible: active, disable: $parent.busy">Stop following</button>
+        <button data-bind="click: $parent.removeRoute, disable: $parent.busy">Delete the route</button>
+    </div>
+    <div class="scroll" data-bind="visible: $parent.points().length">
+        <table class="records">
+            <thead><tr><th>#</th><th>Point</th><th>Description</th><th>Position</th><th></th>
+                <th>Rhumb line</th><th>Great circle</th><th></th></tr></thead>
+            <tbody data-bind="foreach: $parent.points">
+                <tr data-bind="css: { selected: heading }">
+                    <td data-bind="text: order"></td>
+                    <td data-bind="text: name + (heading ? ', heading for' : '')"></td>
+                    <td data-bind="text: description"></td><td data-bind="text: position"></td>
+                    <td><a target="_blank" rel="noopener" data-bind="visible: map, attr: { href: map }">Map</a></td>
+                    <td data-bind="text: rhumb"></td><td data-bind="text: greatCircle"></td>
+                    <td>
+                        <button data-bind="click: $parents[1].follow, visible: hasLeg, disable: $parents[1].busy">Follow from here</button>
+                        <button data-bind="click: $parents[1].split, visible: hasLeg, disable: $parents[1].busy">Split the leg</button>
+                        <button data-bind="click: $parents[1].removePoint, disable: $parents[1].busy">Take out</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <form class="network place" data-bind="submit: $parent.add">
+        <select data-bind="value: $parent.after">
+            <option value="last">Last</option>
+            <!-- ko foreach: $parent.afterChoices -->
+            <option data-bind="value: value, text: text"></option>
+            <!-- /ko -->
+        </select>
+        <select data-bind="value: $parent.kind">
+            <option value="waypoint">A waypoint</option>
+            <option value="position">A position</option>
+            <option value="origin">The origin</option>
+            <option value="destination">The destination</option>
+        </select>
+        <label data-bind="visible: $parent.kind() === 'waypoint'">Waypoint
+            <input list="route-waypoints" data-bind="textInput: $parent.waypointName" placeholder="Name"></label>
+        <datalist id="route-waypoints" data-bind="foreach: $parent.waypoints"><option data-bind="value: name"></option></datalist>
+        <label data-bind="visible: $parent.kind() === 'position'">Latitude
+            <input data-bind="textInput: $parent.latitude" placeholder="36 08.4 N"></label>
+        <label data-bind="visible: $parent.kind() === 'position'">Longitude
+            <input data-bind="textInput: $parent.longitude" placeholder="5 21.0 W"></label>
+        <button type="submit" data-bind="disable: $parent.busy">Put in</button>
+        <label>Split into parts of, nm <input data-bind="textInput: $parent.longest" inputmode="decimal"></label>
+    </form>
+    <!-- /ko -->
+</main>
+
 <main class="single times" data-bind="visible: view() === 'times', with: times">
     <div class="actions">
         <h2>Time log</h2>

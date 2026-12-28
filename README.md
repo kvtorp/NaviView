@@ -22,6 +22,12 @@ little goes over the WiFi, and the page stays small.
 - **Deviation card:** the deviation curve as the device fits it to its compass log (`/api/deviation`): the table by
   the compass heading at 15 degrees and the table to steer by, the curve round the compass with the observations
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.
+- **Waypoints:** origin, destination and fix (`/api/places`), set typed, from the fix, a waypoint or a place of a
+  collection, or cleared; the navigator's waypoints (`/api/waypoints`), added, changed, deleted, the fix or the origin
+  saved; the background collections (`/api/collections`, `/api/collection`), listed by pages or found by name. Every
+  place with a link to Google Maps.
+- **Routes:** every route (`/api/routes`), its points and legs by rhumb line and great circle; made, deleted, points put
+  in and taken out, a leg split, followed, the next leg, stopped.
 - **Voyage:** the result log (`/api/voyage`), every calculation in the order made, on a Mercator chart fitted to the
   fixes with their CEP50, and in a table; a result's sights on request, with GHA and declination to redo it by hand.
   The latest 200 first, earlier ones on request. Cleared, every copy, only by a code the device shows on its screen.

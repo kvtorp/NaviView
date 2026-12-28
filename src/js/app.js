@@ -89,7 +89,7 @@
 
         // The views: the files, the device's state, the voyage, the sky, the plan, the time log, the deviation card, the
         // device's log, the licences, the WiFi
-        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
+        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "waypoints", title: "Waypoints" }, { key: "routes", title: "Routes" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
             { key: "plan", title: "Plan" },
             { key: "times", title: "Time log" }, { key: "deviation", title: "Deviation card" },
             { key: "log", title: "Device log" }, { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
@@ -101,6 +101,8 @@
         self.sky = new NaviSky.Model();
         self.plan = new NaviPlan.Model();
         self.state = new NaviState.Model();
+        self.waypoints = new NaviWaypoints.Model();
+        self.routes = new NaviRoutes.Model();
         // A change in one shown in the other, once each has been read
         self.sky.changed = function () {
             if (self.plan.plan()) {
@@ -137,6 +139,14 @@
 
             if (view.key === "sky" && !self.sky.sky() && !self.sky.busy()) {
                 self.sky.load();
+            }
+
+            if (view.key === "waypoints" && !self.waypoints.busy()) {
+                self.waypoints.load();
+            }
+
+            if (view.key === "routes" && !self.routes.busy()) {
+                self.routes.load();
             }
 
             if (view.key === "state" && !self.state.busy()) {

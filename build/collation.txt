@@ -12,6 +12,8 @@ src/js/voyage.js
 src/js/sky.js
 src/js/plan.js
 src/js/state.js
+src/js/waypoints.js
+src/js/routes.js
 src/js/devicelog.js
 src/js/app.js
 src/html/end.html
