@@ -6,9 +6,15 @@
         <button data-bind="text: title, click: $root.show, css: { current: $root.view() === key }"></button>
     </nav>
     <span class="status" data-bind="text: status"></span>
-    <span class="battery" data-bind="text: battery"></span>
     <button data-bind="click: toggleNight, text: night() ? 'Day' : 'Night'"></button>
 </header>
+<div class="context" data-bind="with: context">
+    <button class="plain" data-bind="click: $root.goTo('state')"><span class="label">Now</span> <span data-bind="text: nowText"></span></button>
+    <span><button class="plain" data-bind="click: $root.goTo('waypoints')"><span class="label">Origin</span> <span data-bind="text: originText"></span></button>
+        <span class="note" data-bind="text: originNote"></span>
+        <a data-bind="visible: originMap, attr: { href: originMap }" target="_blank" rel="noopener">Map</a></span>
+    <span class="battery" data-bind="visible: battery"><span class="label">Battery</span> <span data-bind="text: battery"></span></span>
+</div>
 
 <main data-bind="visible: view() === 'files'">
     <section class="files">
@@ -385,7 +391,7 @@
             <th data-bind="text: title"></th>
             <td data-bind="text: time"></td>
             <td data-bind="text: detail"></td>
-            <td><button data-bind="visible: found, click: $parent.planAt, disable: $parent.busy">Plan sights then</button></td>
+            <td><button data-bind="visible: found, click: $parent.planAt, disable: $parent.busy">Set now, plan sights</button></td>
         </tr>
         </tbody>
     </table>

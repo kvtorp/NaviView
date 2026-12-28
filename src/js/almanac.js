@@ -199,13 +199,17 @@ const NaviAlmanac = (function () {
             };
         };
 
-        // The sights planned at an event's time, at the origin, as 1 on the device's day does
+        // Now set to an event's time, to the minute, and the sights planned then at the origin, as 1 on the device's
+        // day does
         self.planAt = function (event) {
+            const minute = event.clock.slice(0, 5);
             self.busy(true);
-            NaviWaypoints.post("/api/plan", "do=new&when=then&place=origin&date=" + event.date + "&time=" +
-                event.clock.slice(0, 5)).then(function () {
-                self.status("Plan made for " + event.date + " " + event.clock.slice(0, 5) + " UTC at the origin: see Plan");
-            }).catch(failed).then(done);
+            NaviWaypoints.post("/api/state", "set=now&date=" + event.date + "&time=" + encodeURIComponent(minute + ":00"))
+                .then(function () {
+                    return NaviWaypoints.post("/api/plan", "do=new&when=now");
+                }).then(function () {
+                    self.status("Now " + event.date + " " + minute + " UTC, the plan made for then at the origin: see Plan");
+                }).catch(failed).then(done);
         };
 
         self.showBody = function () {

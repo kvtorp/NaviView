@@ -3,10 +3,18 @@ body { margin: 0; font: 18px/1.45 system-ui, sans-serif; background: #101418; co
 header { display: flex; align-items: center; gap: 1em; padding: 0.6em 1em; background: #1b232b; }
 header h1 { margin: 0; font-size: 1.4em; }
 header .status { flex: 1; color: #a9b6c2; }
-header .battery { color: #a9b6c2; white-space: nowrap; }
+/* Now and the origin, in sight while the view scrolls */
+.context { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4em 2em;
+    padding: 0.35em 1em; background: #141b21; border-bottom: 1px solid #33404c; font-variant-numeric: tabular-nums; }
+.context button.plain { border: none; background: none; padding: 0; font-weight: bold; }
+.context button.plain:hover { text-decoration: underline; }
+.context .label, .context .note { color: #a9b6c2; font-weight: normal; }
+.context .note { margin-left: 0.6em; }
+.context a { margin-left: 0.6em; }
+.context .battery { margin-left: auto; white-space: nowrap; }
 /* The list as wide as its paths, the detail the rest and in sight while the list scrolls */
 main { display: grid; grid-template-columns: auto minmax(20em, 1fr); gap: 1.5em; padding: 1em; }
-main .detail { position: sticky; top: 0; align-self: start; }
+main .detail { position: sticky; top: 2.5em; align-self: start; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } main .detail { position: static; } }
 h2 { font-size: 1.15em; margin: 0 0 0.4em; word-break: break-all; }
 h3 { font-size: 1em; margin: 1em 0 0.3em; }
@@ -40,7 +48,9 @@ tr.bad td { color: #ff7a6e; }
 /* Night: red on black, for eyes adapted to the dark, as the device's own night mode */
 body.night { background: #000; color: #d02a1e; }
 body.night header { background: #0d0000; }
-body.night header .status, body.night header .battery, body.night .fields th, body.night .unread { color: #8a1a12; }
+body.night .context { background: #080000; border-color: #2a0806; }
+body.night .context .label, body.night .context .note { color: #8a1a12; }
+body.night header .status, body.night .fields th, body.night .unread { color: #8a1a12; }
 body.night button, body.night a.button { background: #120000; border-color: #5a120c; }
 body.night tr.selected { background: #1c0000; }
 body.night th, body.night td { border-color: #2a0806; }

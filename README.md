@@ -20,6 +20,8 @@ little goes over the WiFi, and the page stays small.
   distance, duration and the odometer; height of eye, index error, shape ratio, plan display, headings, night; the own
   variation, or automatic; the vitals (`/api/vitals`): battery, flash, card, planets, memory, time on, WiFi signal.
   The battery in the header, read each minute.
+- **Now and the origin:** in a bar in sight on every view, read again after every change the page makes and each
+  minute; a click on either opens the view that sets it.
 - **Deviation card:** the deviation curve as the device fits it to its compass log (`/api/deviation`): the table by
   the compass heading at 15 degrees and the table to steer by, the curve round the compass with the observations
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.
@@ -47,8 +49,9 @@ little goes over the WiFi, and the page stays small.
   watch's rate as the device fits it; the lunar plan (`/api/lunar`), the pairs worth a distance now at the origin put
   in and taken out; the eclipses of Jupiter's moons (`/api/eclipses`), earlier and later.
 - **Almanac:** the day at the origin (`/api/day`), its twilights, the Sun's and the Moon's risings, passages and
-  settings, its light as a line, the sights planned at an event's time; a body at a time (`/api/almanac`), GHA,
-  declination, right ascension, where it stands from the origin, and its GHA and declination on each hour of the date.
+  settings, its light as a line, now set to an event's time and the sights planned then; a body at a time
+  (`/api/almanac`), GHA, declination, right ascension, where it stands from the origin, and its GHA and declination on
+  each hour of the date.
 - **Device log:** the device's log on the card, the errors marked; where the device logs (`/api/log`), and the
   card's log cleared after a question.
 - **WiFi:** the home network the device joins first (`/api/network`).

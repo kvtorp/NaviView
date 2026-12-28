@@ -107,19 +107,18 @@
         self.almanac = new NaviAlmanac.Model();
         self.skyTime = new NaviSkyTime.Model();
 
-        // The battery in the header, read now and each minute
-        self.battery = ko.observable("");
-        function readBattery() {
-            fetch("/api/vitals").then(function (response) {
-                return response.ok ? response.json() : null;
-            }).then(function (vitals) {
-                self.battery(vitals && vitals.batteryLevel >= 0 ? "Battery " + vitals.batteryLevel + "%" : "");
-            }).catch(function () {
-                self.battery("");
-            });
-        }
-        readBattery();
-        window.setInterval(readBattery, 60000);
+        // Now, the origin and the battery, in sight on every view. When now or the origin changes, the sky read for the
+        // old one is read again when next shown; the other views read theirs each time they are shown
+        self.context = new NaviContext.Model();
+        self.skyStale = false;
+        self.context.changed = function () {
+            self.skyStale = !!self.sky.sky();
+        };
+        self.goTo = function (key) {
+            return function () {
+                self.show(self.views.filter(function (v) { return v.key === key; })[0]);
+            };
+        };
         // A change in one shown in the other, once each has been read
         self.sky.changed = function () {
             if (self.plan.plan()) {
@@ -154,7 +153,8 @@
                 self.times.load();
             }
 
-            if (view.key === "sky" && !self.sky.sky() && !self.sky.busy()) {
+            if (view.key === "sky" && (!self.sky.sky() || self.skyStale) && !self.sky.busy()) {
+                self.skyStale = false;
                 self.sky.load();
             }
 
