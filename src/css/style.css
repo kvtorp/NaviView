@@ -3,6 +3,7 @@ body { margin: 0; font: 18px/1.45 system-ui, sans-serif; background: #101418; co
 header { display: flex; align-items: center; gap: 1em; padding: 0.6em 1em; background: #1b232b; }
 header h1 { margin: 0; font-size: 1.4em; }
 header .status { flex: 1; color: #a9b6c2; }
+header .battery { color: #a9b6c2; white-space: nowrap; }
 /* The list as wide as its paths, the detail the rest and in sight while the list scrolls */
 main { display: grid; grid-template-columns: auto minmax(20em, 1fr); gap: 1.5em; padding: 1em; }
 main .detail { position: sticky; top: 0; align-self: start; }
@@ -39,7 +40,7 @@ tr.bad td { color: #ff7a6e; }
 /* Night: red on black, for eyes adapted to the dark, as the device's own night mode */
 body.night { background: #000; color: #d02a1e; }
 body.night header { background: #0d0000; }
-body.night header .status, body.night .fields th, body.night .unread { color: #8a1a12; }
+body.night header .status, body.night header .battery, body.night .fields th, body.night .unread { color: #8a1a12; }
 body.night button, body.night a.button { background: #120000; border-color: #5a120c; }
 body.night tr.selected { background: #1c0000; }
 body.night th, body.night td { border-color: #2a0806; }

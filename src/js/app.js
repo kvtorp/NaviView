@@ -89,7 +89,7 @@
 
         // The views: the files, the device's state, the voyage, the sky, the plan, the time log, the deviation card, the
         // device's log, the licences, the WiFi
-        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "waypoints", title: "Waypoints" }, { key: "routes", title: "Routes" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
+        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "waypoints", title: "Waypoints" }, { key: "routes", title: "Routes" }, { key: "calculate", title: "Calculate" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
             { key: "plan", title: "Plan" },
             { key: "times", title: "Time log" }, { key: "deviation", title: "Deviation card" },
             { key: "log", title: "Device log" }, { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
@@ -103,6 +103,21 @@
         self.state = new NaviState.Model();
         self.waypoints = new NaviWaypoints.Model();
         self.routes = new NaviRoutes.Model();
+        self.calculate = new NaviCalculate.Model();
+
+        // The battery in the header, read now and each minute
+        self.battery = ko.observable("");
+        function readBattery() {
+            fetch("/api/vitals").then(function (response) {
+                return response.ok ? response.json() : null;
+            }).then(function (vitals) {
+                self.battery(vitals && vitals.batteryLevel >= 0 ? "Battery " + vitals.batteryLevel + "%" : "");
+            }).catch(function () {
+                self.battery("");
+            });
+        }
+        readBattery();
+        window.setInterval(readBattery, 60000);
         // A change in one shown in the other, once each has been read
         self.sky.changed = function () {
             if (self.plan.plan()) {
@@ -147,6 +162,10 @@
 
             if (view.key === "routes" && !self.routes.busy()) {
                 self.routes.load();
+            }
+
+            if (view.key === "calculate" && !self.calculate.busy()) {
+                self.calculate.load();
             }
 
             if (view.key === "state" && !self.state.busy()) {

@@ -92,6 +92,31 @@ const NaviState = (function () {
                 row("duration", "Duration, h", "h", 2)];
         });
 
+        self.vitals = ko.observable(null);
+
+        // The device's vitals, as Device > Maintenance > Vitals shows them, with the heap, the time on and the signal
+        self.vitalsRows = ko.pureComputed(function () {
+            const v = self.vitals();
+
+            if (!v) {
+                return [];
+            }
+
+            const up = Math.floor(v.uptime / 60);
+            return [
+                ["Battery", v.batteryMillivolts < 0 ? "Not measured yet" :
+                    (v.batteryMillivolts / 1000).toFixed(2) + " V, " + v.batteryLevel + "%"],
+                ["Flash free", (v.flashFree / 1e6).toFixed(2) + " of " + (v.flashTotal / 1e6).toFixed(2) + " MB"],
+                ["Card free", v.card ? (v.cardFree / 1e9).toFixed(2) + " of " + (v.cardTotal / 1e9).toFixed(2) + " GB" :
+                    "No card"],
+                ["Planets, flash", v.flashYears], ["Planets, card", v.cardYears],
+                ["Memory free", (v.heapFree / 1024).toFixed(1) + " KB, largest block " +
+                    (v.heapLargest / 1024).toFixed(1) + " KB"],
+                ["On for", Math.floor(up / 60) + " h " + String(up % 60).padStart(2, "0") + " min"],
+                ["WiFi signal", v.signal + " dBm"]
+            ];
+        });
+
         self.indexShown = ko.pureComputed(function () {
             return self.state() ? indexText(self.state().indexCorrection) : "";
         });
@@ -150,6 +175,11 @@ const NaviState = (function () {
             }).then(function (state) {
                 show(state);
                 self.status("");
+                return fetch("/api/vitals").then(function (response) {
+                    return response.ok ? response.json() : null;
+                }).then(function (vitals) {
+                    self.vitals(vitals);
+                });
             }).catch(function (problem) {
                 self.status("Could not be read: " + problem.message);
             }).then(function () {

@@ -18,7 +18,8 @@ little goes over the WiFi, and the page stays small.
   navigator's, on the device. A file's bytes to download, a text file shown.
 - **State:** the device's state (`/api/state`), seen and set as the device's own pages set it: now; course, speed,
   distance, duration and the odometer; height of eye, index error, shape ratio, plan display, headings, night; the own
-  variation, or automatic.
+  variation, or automatic; the vitals (`/api/vitals`): battery, flash, card, planets, memory, time on, WiFi signal.
+  The battery in the header, read each minute.
 - **Deviation card:** the deviation curve as the device fits it to its compass log (`/api/deviation`): the table by
   the compass heading at 15 degrees and the table to steer by, the curve round the compass with the observations
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.
@@ -30,6 +31,9 @@ little goes over the WiFi, and the page stays small.
   fills both boxes.
 - **Routes:** every route (`/api/routes`), its points and legs by rhumb line and great circle; made, deleted, points put
   in and taken out, a leg split, followed, the next leg, stopped.
+- **Calculate:** Passage > Calculate (`/api/calculate`): the rhumb line's course and distance from the origin to the
+  destination, the destination from the course and distance, the course offset, the great circle with its vertex and
+  its rhumb legs; each kept as the device keeps it.
 - **Voyage:** the result log (`/api/voyage`), every calculation in the order made, on a Mercator chart fitted to the
   fixes with their CEP50, and in a table; a result's sights on request, with GHA and declination to redo it by hand.
   The latest 200 first, earlier ones on request. Cleared, every copy, only by a code the device shows on its screen.

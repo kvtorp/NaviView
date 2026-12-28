@@ -6,6 +6,7 @@
         <button data-bind="text: title, click: $root.show, css: { current: $root.view() === key }"></button>
     </nav>
     <span class="status" data-bind="text: status"></span>
+    <span class="battery" data-bind="text: battery"></span>
     <button data-bind="click: toggleNight, text: night() ? 'Day' : 'Night'"></button>
 </header>
 
@@ -286,6 +287,71 @@
         <button type="submit" data-bind="disable: busy">Set</button>
         <button type="button" data-bind="click: automatic, disable: busy() || !state().variation.own.set">Automatic</button>
     </form>
+
+    <h3>Device</h3>
+    <table class="fields state-values" data-bind="visible: vitals">
+        <tbody data-bind="foreach: vitalsRows">
+        <tr><th data-bind="text: $data[0]"></th><td data-bind="text: $data[1]"></td></tr>
+        </tbody>
+    </table>
+    <!-- /ko -->
+</main>
+
+<main class="single calculate" data-bind="visible: view() === 'calculate', with: calculate">
+    <div class="actions">
+        <h2>Calculate</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <table class="fields state-values">
+        <tbody data-bind="foreach: rows">
+        <tr>
+            <th data-bind="text: title"></th>
+            <td data-bind="text: shown"></td>
+            <td data-bind="text: description"></td>
+            <td data-bind="text: provenance"></td>
+            <td><a target="_blank" rel="noopener" data-bind="visible: set, attr: { href: map }">Map</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="actions">
+        <button data-bind="click: distance, disable: busy">Course and distance, origin to destination</button>
+        <button data-bind="click: destination, disable: busy">Destination from the course and distance</button>
+        <button data-bind="click: greatCircle, disable: busy">Great circle</button>
+    </div>
+    <form class="network place" data-bind="submit: offset">
+        <label>Pass the destination by, nm <input data-bind="textInput: offsetNm" inputmode="decimal"></label>
+        <select data-bind="value: offsetSide">
+            <option value="starboard">to starboard</option>
+            <option value="port">to port</option>
+        </select>
+        <button type="submit" data-bind="disable: busy">Course offset</button>
+    </form>
+    <!-- ko if: result -->
+    <table class="fields state-values">
+        <tbody data-bind="foreach: result">
+        <tr><th data-bind="text: $data[0]"></th><td data-bind="text: $data[1]"></td></tr>
+        </tbody>
+    </table>
+    <!-- /ko -->
+    <!-- ko if: circle -->
+    <table class="fields state-values">
+        <tbody data-bind="foreach: circleSummary">
+        <tr><th data-bind="text: $data[0]"></th><td data-bind="text: $data[1]"></td></tr>
+        </tbody>
+    </table>
+    <div class="scroll">
+        <table class="records">
+            <thead><tr><th></th><th>Point</th><th></th><th>Rhumb leg</th></tr></thead>
+            <tbody data-bind="foreach: circlePoints">
+            <tr>
+                <td data-bind="text: number"></td><td data-bind="text: position"></td>
+                <td><a target="_blank" rel="noopener" data-bind="attr: { href: map }">Map</a></td>
+                <td data-bind="text: leg"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
     <!-- /ko -->
 </main>
 
