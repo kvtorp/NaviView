@@ -43,8 +43,12 @@ little goes over the WiFi, and the page stays small.
 - **Plan:** the observation plan (`/api/plan`), changed with the device's own choices: a new plan for now at the
   origin, for another time and place, or of bodies only; a body added by name (`/api/bodies`) or taken out; a
   waypoint chosen by name (`/api/waypoints`); the plan cleared. The device makes each change.
-- **Time log:** every time sight (`/api/times`), the watch's time, the time the sky gave and the watch's error, and the
-  watch's rate as the device fits it.
+- **Time:** every time sight (`/api/times`), the watch's time, the time the sky gave and the watch's error, and the
+  watch's rate as the device fits it; the lunar plan (`/api/lunar`), the pairs worth a distance now at the origin put
+  in and taken out; the eclipses of Jupiter's moons (`/api/eclipses`), earlier and later.
+- **Almanac:** the day at the origin (`/api/day`), its twilights, the Sun's and the Moon's risings, passages and
+  settings, its light as a line, the sights planned at an event's time; a body at a time (`/api/almanac`), GHA,
+  declination, right ascension, where it stands from the origin, and its GHA and declination on each hour of the date.
 - **Device log:** the device's log on the card, the errors marked; where the device logs (`/api/log`), and the
   card's log cleared after a question.
 - **WiFi:** the home network the device joins first (`/api/network`).

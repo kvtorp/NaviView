@@ -355,6 +355,75 @@
     <!-- /ko -->
 </main>
 
+<main class="single almanac" data-bind="visible: view() === 'almanac', with: almanac">
+    <div class="actions">
+        <h2>Almanac</h2>
+        <button data-bind="click: load, disable: busy">Read it again</button>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+
+    <h3>The day at the origin</h3>
+    <form class="network place" data-bind="submit: showDay">
+        <button type="button" data-bind="click: stepDay(-1), disable: busy() || !day()">Day before</button>
+        <label>Date <input type="date" data-bind="value: dayDate"></label>
+        <button type="submit" data-bind="disable: busy">Show</button>
+        <button type="button" data-bind="click: stepDay(1), disable: busy() || !day()">Day after</button>
+    </form>
+    <!-- ko if: day -->
+    <p data-bind="text: day().date + ', midnight to midnight by the Sun, at ' + NaviWaypoints.position(day().latitude, day().longitude) + '. Times UTC.'"></p>
+    <div class="day-line">
+        <div class="day-bands" data-bind="foreach: lightBands">
+            <span data-bind="css: 'light-' + light, style: { width: width }, attr: { title: title }"></span>
+        </div>
+        <div class="day-marks" data-bind="foreach: lightMarks">
+            <span data-bind="css: { moon: moon }, style: { left: left }, attr: { title: title }"></span>
+        </div>
+    </div>
+    <table class="fields state-values">
+        <tbody data-bind="foreach: events">
+        <tr>
+            <th data-bind="text: title"></th>
+            <td data-bind="text: time"></td>
+            <td data-bind="text: detail"></td>
+            <td><button data-bind="visible: found, click: $parent.planAt, disable: $parent.busy">Plan sights then</button></td>
+        </tr>
+        </tbody>
+    </table>
+    <p data-bind="text: moonText"></p>
+    <!-- /ko -->
+
+    <h3>A body</h3>
+    <form class="network place" data-bind="submit: showBody">
+        <select data-bind="options: bodies, optionsText: 'name', optionsValue: 'body', value: body"></select>
+        <label>Date <input type="date" data-bind="value: bodyDate"></label>
+        <label>Time, UTC <input data-bind="textInput: bodyTime" placeholder="18:30:00"></label>
+        <button type="submit" data-bind="disable: busy">Show</button>
+    </form>
+    <!-- ko if: almanac -->
+    <table class="fields state-values">
+        <tbody>
+        <tr><th>Body</th><td data-bind="text: almanac().name + ', ' + almanac().date + ' ' + almanac().time + ' UTC'"></td></tr>
+        <tr><th>GHA</th><td data-bind="text: almanac().ghaText"></td></tr>
+        <tr><th>Declination</th><td data-bind="text: almanac().declinationText"></td></tr>
+        <tr><th>Right ascension</th><td data-bind="text: almanac().rightAscensionText"></td></tr>
+        <tr><th>From the origin</th><td data-bind="text: where"></td></tr>
+        </tbody>
+    </table>
+    <div class="scroll">
+        <table class="records">
+            <thead><tr><th class="number">UTC</th><th class="number">GHA</th><th class="number">Declination</th></tr></thead>
+            <tbody data-bind="foreach: hours">
+            <tr>
+                <td class="number" data-bind="text: String(hour).padStart(2, '0') + 'h'"></td>
+                <td class="number" data-bind="text: computed ? ghaText : '-'"></td>
+                <td class="number" data-bind="text: computed ? declinationText : '-'"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- /ko -->
+</main>
+
 <main class="single waypoints" data-bind="visible: view() === 'waypoints', with: waypoints">
     <div class="actions">
         <h2>Waypoints</h2>
@@ -587,6 +656,56 @@
         </table>
     </div>
 </main>
+
+<main class="single skytime" data-bind="visible: view() === 'times', with: skyTime">
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <div class="actions">
+        <h3>Lunar plan</h3>
+        <button data-bind="click: loadLunar, disable: busy">Look now</button>
+    </div>
+    <p data-bind="text: nowText"></p>
+    <div class="scroll" data-bind="visible: pairs().length">
+        <table class="records">
+            <thead><tr><th>Body</th><th class="number">Distance</th><th>Limb</th><th class="number">Moon alt.</th>
+                <th class="number">Body alt.</th><th class="number">0.1′ is</th><th></th></tr></thead>
+            <tbody data-bind="foreach: pairs">
+            <tr>
+                <td data-bind="text: name"></td>
+                <td class="number" data-bind="text: NaviAlmanac.dm(distance)"></td>
+                <td data-bind="text: farLimb ? 'Far' : 'Near'"></td>
+                <td class="number" data-bind="text: moonAltitude.toFixed(0) + '°'"></td>
+                <td class="number" data-bind="text: bodyAltitude.toFixed(0) + '°'"></td>
+                <td class="number" data-bind="text: tenthSeconds < 0 ? '-' : tenthSeconds.toFixed(0) + ' s'"></td>
+                <td><button data-bind="click: $parent.toggle, disable: $parent.busy, text: planned ? 'Take out' : 'Put in'"></button></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p data-bind="text: planText"></p>
+    <ol data-bind="visible: planned().length, foreach: planned">
+        <li data-bind="text: name + ', ' + NaviAlmanac.dm(distance) + ', ' + (farLimb ? 'far' : 'near') + ' limb'"></li>
+    </ol>
+
+    <div class="actions">
+        <h3>Jupiter's moons</h3>
+        <button data-bind="click: earlier, disable: busy() || !eclipses().length">Earlier</button>
+        <label>From <input type="date" data-bind="value: eclipseDate"></label>
+        <button data-bind="click: loadEclipses, disable: busy">Show</button>
+        <button data-bind="click: later, disable: busy() || !eclipses().length">Later</button>
+    </div>
+    <div class="scroll" data-bind="visible: eclipseRows().length">
+        <table class="records">
+            <thead><tr><th>UTC</th><th>Moon</th><th></th><th>East · Jupiter · West</th></tr></thead>
+            <tbody data-bind="foreach: eclipseRows">
+            <tr>
+                <td data-bind="text: when"></td><td data-bind="text: moon"></td><td data-bind="text: what"></td>
+                <td class="moons" data-bind="text: map"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
 
 <main class="single voyage" data-bind="visible: view() === 'voyage', with: voyage">
     <div class="actions">

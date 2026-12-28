@@ -89,9 +89,9 @@
 
         // The views: the files, the device's state, the voyage, the sky, the plan, the time log, the deviation card, the
         // device's log, the licences, the WiFi
-        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "waypoints", title: "Waypoints" }, { key: "routes", title: "Routes" }, { key: "calculate", title: "Calculate" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
+        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "waypoints", title: "Waypoints" }, { key: "routes", title: "Routes" }, { key: "calculate", title: "Calculate" }, { key: "almanac", title: "Almanac" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
             { key: "plan", title: "Plan" },
-            { key: "times", title: "Time log" }, { key: "deviation", title: "Deviation card" },
+            { key: "times", title: "Time" }, { key: "deviation", title: "Deviation card" },
             { key: "log", title: "Device log" }, { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
         self.view = ko.observable("files");
         self.deviation = new NaviDeviation.Model();
@@ -104,6 +104,8 @@
         self.waypoints = new NaviWaypoints.Model();
         self.routes = new NaviRoutes.Model();
         self.calculate = new NaviCalculate.Model();
+        self.almanac = new NaviAlmanac.Model();
+        self.skyTime = new NaviSkyTime.Model();
 
         // The battery in the header, read now and each minute
         self.battery = ko.observable("");
@@ -162,6 +164,14 @@
 
             if (view.key === "routes" && !self.routes.busy()) {
                 self.routes.load();
+            }
+
+            if (view.key === "almanac" && !self.almanac.busy()) {
+                self.almanac.load();
+            }
+
+            if (view.key === "times" && !self.skyTime.busy()) {
+                self.skyTime.load();
             }
 
             if (view.key === "calculate" && !self.calculate.busy()) {

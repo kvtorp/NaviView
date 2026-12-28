@@ -155,3 +155,17 @@ body.night svg.sky .name.planned, body.night tr.planned-row td { fill: #ff8a2a; 
 body.night svg.sky .outline { stroke: #ff4a3a; }
 form.network.place { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 0.5em; }
 form.network.place input { width: 7em; }
+
+/* The day's line: its light in the sky's colours, the Sun's and the Moon's events marked over it */
+.day-line { position: relative; margin: 0.6em 0 1em; max-width: 60em; }
+.day-bands { display: flex; height: 1.4em; border: 1px solid #3a4652; }
+.day-bands span { display: block; height: 100%; }
+.light-night { background: #1c1c64; }
+.light-astronomical { background: #1e32a0; }
+.light-nautical { background: #3264d2; }
+.light-civil { background: #82b4f0; }
+.light-day { background: #fadc50; }
+.day-marks span { position: absolute; top: -0.3em; width: 2px; height: 2em; background: #f5a623; }
+.day-marks span.moon { background: #d0d0d0; }
+td.moons { font-family: "JetBrains Mono", monospace; white-space: pre; }
+body.night .light-day, body.night .light-civil, body.night .light-nautical { filter: grayscale(1) brightness(0.5); }
