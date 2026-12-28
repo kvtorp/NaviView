@@ -21,7 +21,8 @@ little goes over the WiFi, and the page stays small.
   variation, or automatic; the vitals (`/api/vitals`): battery, flash, card, planets, memory, time on, WiFi signal.
   The battery in the header, read each minute.
 - **Now and the origin:** in a bar in sight on every view, read again after every change the page makes and each
-  minute; a click on either opens the view that sets it.
+  minute; a click on either opens the view that sets it. A small clock beside a time (an eclipse, a day's event, an
+  hour of a body's almanac, a plan, a sight, a result, a time sight, a compass observation) sets now to it.
 - **Deviation card:** the deviation curve as the device fits it to its compass log (`/api/deviation`): the table by
   the compass heading at 15 degrees and the table to steer by, the curve round the compass with the observations
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.

@@ -223,3 +223,14 @@ body.night td.clock-face circle { stroke: #5a120c; }
 body.night td.clock-face circle.moon { fill: #8a1a12; }
 body.night td.clock-face line.twelve { stroke: #5a120c; }
 body.night td.clock-face line.hand { stroke: #ff4a3a; }
+
+/* Beside a time: now set to it */
+button.set-now { padding: 0 0.15em; border: none; background: none; vertical-align: -0.15em; line-height: 1; }
+button.set-now svg { display: block; }
+button.set-now circle, button.set-now path { fill: none; stroke: #8a96a2; stroke-width: 1.4; stroke-linecap: round; }
+button.set-now:hover circle, button.set-now:hover path { stroke: #e8e8e8; }
+td.number button.set-now { margin-left: 0.2em; }
+.context .problem { color: #ff8a7a; }
+body.night button.set-now circle, body.night button.set-now path { stroke: #5a120c; }
+body.night button.set-now:hover circle, body.night button.set-now:hover path { stroke: #ff4a3a; }
+body.night .context .problem { color: #ff4a3a; }

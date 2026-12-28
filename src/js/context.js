@@ -37,9 +37,64 @@ const NaviContext = (function () {
         });
     }
 
+    const models = [];
+
+    // A time in a text, as the device writes them: the date and the time of day, to the minute or the second
+    function timeIn(text) {
+        const found = /(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(:\d{2})?/.exec(String(text || ""));
+        return found ? { date: found[1], time: found[2] + (found[3] || ":00") } : null;
+    }
+
+    function setNow(element) {
+        const date = element.dataset.date;
+        const time = element.dataset.time;
+        element.disabled = true;
+        original("/api/state?set=now&date=" + date + "&time=" + encodeURIComponent(time), { method: "POST" })
+            .then(function (response) {
+            return response.ok ? "" : response.text().then(function (text) { return text || "The device answered " +
+                response.status; });
+        }).catch(function () {
+            return "The device did not answer";
+        }).then(function (problem) {
+            element.disabled = false;
+            models.forEach(function (model) { model.problem(problem ? "Now not set to " + date + " " + time + ": " +
+                problem : ""); });
+            reread();
+        });
+    }
+
+    /*
+     * A small clock beside a time: now set to it on the device. Hidden when the text holds no time. Its own click, so
+     * that a row that opens on a click does not open as well
+     */
+    ko.bindingHandlers.setsNow = {
+        init: function (element) {
+            element.type = "button";
+            element.className = "set-now";
+            element.innerHTML = '<svg viewBox="-8 -8 16 16" width="16" height="16"><circle r="6.5"></circle>' +
+                '<path d="M 0 -4.2 V 0 L 3 2"></path></svg>';
+            element.addEventListener("click", function (event) {
+                event.stopPropagation();
+                setNow(element);
+            });
+        },
+        update: function (element, valueAccessor) {
+            const at = timeIn(ko.unwrap(valueAccessor()));
+            element.style.display = at ? "" : "none";
+
+            if (at) {
+                element.dataset.date = at.date;
+                element.dataset.time = at.time;
+                element.title = "Set now to " + at.date + " " + at.time + " UTC";
+            }
+        }
+    };
+
     function Model() {
         const self = this;
+        models.push(self);
         self.now = ko.observable(null);
+        self.problem = ko.observable("");
         self.origin = ko.observable(null);
         self.battery = ko.observable("");
         // Told when now or the origin is no longer what it was

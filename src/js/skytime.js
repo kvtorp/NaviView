@@ -5,9 +5,9 @@
  */
 
 const NaviSkyTime = (function () {
-    // A map's places, east to west, four either side: a moon, the one eclipsed, or none
+    // A map's places, east to west, four either side: a moon, the one eclipsed, or none, a blank
     function moons(places) {
-        return places.split("").map(function (c) { return c === "X" ? "◉" : c === "." ? "•" : "·"; }).join(" ");
+        return places.split("").map(function (c) { return c === "X" ? "◉" : c === "." ? "•" : " "; }).join(" ");
     }
 
     function Model() {

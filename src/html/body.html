@@ -13,6 +13,7 @@
     <span><button class="plain" data-bind="click: $root.goTo('waypoints')"><span class="label">Origin</span> <span data-bind="text: originText"></span></button>
         <span class="note" data-bind="text: originNote"></span>
         <a data-bind="visible: originMap, attr: { href: originMap }" target="_blank" rel="noopener">Map</a></span>
+    <span class="problem" data-bind="visible: problem, text: problem"></span>
     <span class="battery" data-bind="visible: battery"><span class="label">Battery</span> <span data-bind="text: battery"></span></span>
 </div>
 
@@ -101,7 +102,7 @@
             <thead><tr><th>Slot</th><th>Of</th><th>When</th><th>Compass</th><th>Deviation</th><th>Residual</th><th></th></tr></thead>
             <tbody data-bind="foreach: observations">
                 <tr data-bind="css: usedClass">
-                    <td data-bind="text: slot"></td><td data-bind="text: what"></td><td data-bind="text: when"></td>
+                    <td data-bind="text: slot"></td><td data-bind="text: what"></td><td><span data-bind="text: when"></span> <button data-bind="setsNow: when"></button></td>
                     <td data-bind="text: compass"></td><td data-bind="text: deviation"></td>
                     <td data-bind="text: residual"></td><td data-bind="text: used"></td>
                 </tr>
@@ -254,7 +255,7 @@
         <button data-bind="click: clear, disable: busy() || !plan() || !plan().exists">Clear the plan</button>
     </div>
     <p class="status-line" data-bind="visible: status, text: status"></p>
-    <p data-bind="text: situation"></p>
+    <p><span data-bind="text: situation"></span> <button data-bind="setsNow: situation"></button></p>
     <div class="scroll" data-bind="visible: rows().length">
         <table class="records">
             <thead><tr><th></th><th>Body</th><th>Sextant</th><th>Azimuth</th><th></th><th></th></tr></thead>
@@ -476,7 +477,7 @@
         <tbody data-bind="foreach: events">
         <tr>
             <th data-bind="text: title"></th>
-            <td data-bind="text: time"></td>
+            <td><span data-bind="text: time"></span> <button data-bind="setsNow: found ? date + ' ' + clock : ''"></button></td>
             <td data-bind="text: detail"></td>
             <td><button data-bind="visible: found, click: $parent.planAt, disable: $parent.busy">Set now, plan sights</button></td>
         </tr>
@@ -511,7 +512,7 @@
             <thead><tr><th class="number">UTC</th><th class="number">GHA</th><th class="number">Declination</th></tr></thead>
             <tbody data-bind="foreach: hours">
             <tr>
-                <td class="number" data-bind="text: String(hour).padStart(2, '0') + 'h'"></td>
+                <td class="number"><span data-bind="text: String(hour).padStart(2, '0') + 'h'"></span> <button data-bind="setsNow: $parent.almanac().date + ' ' + String(hour).padStart(2, '0') + ':00'"></button></td>
                 <td class="number" data-bind="text: computed ? ghaText : '-'"></td>
                 <td class="number" data-bind="text: computed ? declinationText : '-'"></td>
             </tr>
@@ -745,8 +746,8 @@
                 <th>Distance</th><th>Index</th><th>Place</th><th>Rate</th><th>10 nm off</th></tr></thead>
             <tbody data-bind="foreach: rows">
                 <tr data-bind="css: rowClass">
-                    <td data-bind="text: line"></td><td data-bind="text: body"></td><td data-bind="text: watch"></td>
-                    <td data-bind="text: found"></td><td data-bind="text: error"></td>
+                    <td data-bind="text: line"></td><td data-bind="text: body"></td><td><span data-bind="text: watch"></span> <button data-bind="setsNow: watch"></button></td>
+                    <td><span data-bind="text: found"></span> <button data-bind="setsNow: found"></button></td><td data-bind="text: error"></td>
                     <td data-bind="text: distance"></td><td data-bind="text: index"></td>
                     <td data-bind="text: place"></td><td data-bind="text: rate"></td><td data-bind="text: position"></td>
                 </tr>
@@ -788,7 +789,7 @@
             </tbody>
         </table>
     </div>
-    <p data-bind="text: planText"></p>
+    <p><span data-bind="text: planText"></span> <button data-bind="setsNow: planText"></button></p>
     <ol data-bind="visible: planned().length, foreach: planned">
         <li data-bind="text: name + ', ' + NaviAlmanac.dm(distance) + ', ' + (farLimb ? 'far' : 'near') + ' limb'"></li>
     </ol>
@@ -805,7 +806,7 @@
             <thead><tr><th>UTC</th><th>Moon</th><th></th><th>East · Jupiter · West</th></tr></thead>
             <tbody data-bind="foreach: eclipseRows">
             <tr>
-                <td data-bind="text: when"></td><td data-bind="text: moon"></td><td data-bind="text: what"></td>
+                <td><span data-bind="text: when"></span> <button data-bind="setsNow: when"></button></td><td data-bind="text: moon"></td><td data-bind="text: what"></td>
                 <td class="moons" data-bind="text: map"></td>
             </tr>
             </tbody>
@@ -831,7 +832,7 @@
                 <th>Run</th></tr></thead>
             <tbody data-bind="foreach: rows">
                 <tr class="pick" data-bind="css: rowClass, click: $parent.show">
-                    <td data-bind="text: number"></td><td data-bind="text: time"></td><td data-bind="text: outcome"></td>
+                    <td data-bind="text: number"></td><td><span data-bind="text: time"></span> <button data-bind="setsNow: time"></button></td><td data-bind="text: outcome"></td>
                     <td data-bind="text: position"></td><td data-bind="text: cep"></td><td data-bind="text: sights"></td>
                     <td data-bind="text: run"></td>
                 </tr>
@@ -846,7 +847,7 @@
                 <th>Residual</th><th></th></tr></thead>
             <tbody data-bind="foreach: sights">
                 <tr data-bind="css: rowClass">
-                    <td data-bind="text: number"></td><td data-bind="text: body"></td><td data-bind="text: time"></td>
+                    <td data-bind="text: number"></td><td data-bind="text: body"></td><td><span data-bind="text: time"></span> <button data-bind="setsNow: time"></button></td>
                     <td data-bind="text: sextant"></td><td data-bind="text: ho"></td><td data-bind="text: zn"></td>
                     <td data-bind="text: gha"></td><td data-bind="text: dec"></td><td data-bind="text: residual"></td>
                     <td data-bind="text: state"></td>
