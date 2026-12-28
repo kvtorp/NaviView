@@ -1,7 +1,7 @@
 /*
  * The almanac (/api/day, /api/almanac; the user, 2026-12-28): the day at the origin, as Time > Day has it, its events
- * and its light, each event's time to plan the sights at; and a body's GHA, declination and right ascension at a time,
- * with where it stands from the origin, and on each hour of the date to work a sight by hand.
+ * and its light, each event's time to set now and plan the sights at; and a body's GHA, declination and right
+ * ascension now, with where it stands from the origin, or on each hour of a date to work a sight by hand.
  */
 
 const NaviAlmanac = (function () {
@@ -57,8 +57,9 @@ const NaviAlmanac = (function () {
         self.bodies = ko.observableArray([]);
         self.body = ko.observable(null);
         self.bodyDate = ko.observable("");
-        self.bodyTime = ko.observable("");
         self.almanac = ko.observable(null);
+        // The hours of a date shown, or the body now
+        self.hourly = ko.observable(false);
 
         // Each event of the day: its time, UTC, a date beside it where it falls on another, and what it tells
         self.events = ko.pureComputed(function () {
@@ -212,18 +213,23 @@ const NaviAlmanac = (function () {
                 }).catch(failed).then(done);
         };
 
-        self.showBody = function () {
-            let query = "?body=" + self.body();
-
-            if (self.bodyDate()) {
-                query += "&date=" + self.bodyDate() + "&time=" + encodeURIComponent(self.bodyTime() || "00:00:00");
-            }
-
+        function showBody(query, hourly) {
             self.busy(true);
-            NaviWaypoints.readJson("/api/almanac" + query).then(function (almanac) {
+            NaviWaypoints.readJson("/api/almanac?body=" + self.body() + query).then(function (almanac) {
                 self.almanac(almanac);
+                self.hourly(hourly);
                 self.status("");
             }).catch(failed).then(done);
+        }
+
+        // The body at the device's time, from the origin, as Almanac > a body on the device
+        self.showNow = function () {
+            showBody("", false);
+        };
+
+        // Its GHA and declination on each hour of the date, or of today by the device's time
+        self.showHours = function () {
+            showBody(self.bodyDate() ? "&date=" + self.bodyDate() + "&time=00:00:00" : "", true);
         };
     }
 

@@ -399,13 +399,14 @@
     <!-- /ko -->
 
     <h3>A body</h3>
-    <form class="network place" data-bind="submit: showBody">
+    <form class="network place" data-bind="submit: showNow">
         <select data-bind="options: bodies, optionsText: 'name', optionsValue: 'body', value: body"></select>
+        <button type="submit" data-bind="disable: busy">Now</button>
         <label>Date <input type="date" data-bind="value: bodyDate"></label>
-        <label>Time, UTC <input data-bind="textInput: bodyTime" placeholder="18:30:00"></label>
-        <button type="submit" data-bind="disable: busy">Show</button>
+        <button type="button" data-bind="click: showHours, disable: busy">24 hours</button>
     </form>
     <!-- ko if: almanac -->
+    <!-- ko if: !hourly() -->
     <table class="fields state-values">
         <tbody>
         <tr><th>Body</th><td data-bind="text: almanac().name + ', ' + almanac().date + ' ' + almanac().time + ' UTC'"></td></tr>
@@ -415,6 +416,9 @@
         <tr><th>From the origin</th><td data-bind="text: where"></td></tr>
         </tbody>
     </table>
+    <!-- /ko -->
+    <!-- ko if: hourly -->
+    <p data-bind="text: almanac().name + ', ' + almanac().date + ', each hour UTC'"></p>
     <div class="scroll">
         <table class="records">
             <thead><tr><th class="number">UTC</th><th class="number">GHA</th><th class="number">Declination</th></tr></thead>
@@ -427,6 +431,7 @@
             </tbody>
         </table>
     </div>
+    <!-- /ko -->
     <!-- /ko -->
 </main>
 

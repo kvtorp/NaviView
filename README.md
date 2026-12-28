@@ -49,9 +49,9 @@ little goes over the WiFi, and the page stays small.
   watch's rate as the device fits it; the lunar plan (`/api/lunar`), the pairs worth a distance now at the origin put
   in and taken out; the eclipses of Jupiter's moons (`/api/eclipses`), earlier and later.
 - **Almanac:** the day at the origin (`/api/day`), its twilights, the Sun's and the Moon's risings, passages and
-  settings, its light as a line, now set to an event's time and the sights planned then; a body at a time
-  (`/api/almanac`), GHA, declination, right ascension, where it stands from the origin, and its GHA and declination on
-  each hour of the date.
+  settings, its light as a line, now set to an event's time and the sights planned then; a body now (`/api/almanac`),
+  GHA, declination, right ascension and where it stands from the origin, or its GHA and declination on each hour of a
+  date, today by the device's time unless one is given.
 - **Device log:** the device's log on the card, the errors marked; where the device logs (`/api/log`), and the
   card's log cleared after a question.
 - **WiFi:** the home network the device joins first (`/api/network`).
