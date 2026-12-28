@@ -11,6 +11,7 @@ src/js/wifi.js
 src/js/times.js
 src/js/voyage.js
 src/js/sky.js
+src/js/twilight.js
 src/js/plan.js
 src/js/state.js
 src/js/calculate.js

@@ -124,6 +124,93 @@
     <pre class="text" data-bind="visible: shownName, text: shownText"></pre>
 </main>
 
+<main class="single twilight" data-bind="visible: view() === 'twilight', with: twilight">
+    <div class="actions">
+        <h2>Twilight sky</h2>
+        <button data-bind="click: step(false), disable: busy">Earlier</button>
+        <button data-bind="click: step(true), disable: busy">Later</button>
+        <label>Date <input type="date" data-bind="value: date"></label>
+        <button data-bind="click: sunset, disable: busy">Sunset</button>
+        <button data-bind="click: sunrise, disable: busy">Sunrise</button>
+        <label><input type="checkbox" data-bind="checked: names"> Names</label>
+        <label><input type="checkbox" data-bind="checked: figures"> Figures</label>
+    </div>
+    <p class="status-line" data-bind="visible: status, text: status"></p>
+    <!-- ko if: chart -->
+    <h3 data-bind="text: title"></h3>
+    <svg class="twilight-chart" viewBox="-272 -96 358 200" data-bind="css: { rising: chart().rising }">
+        <defs>
+            <linearGradient id="twilight-band" data-bind="attr: { x1: glowBand().x1, y1: glowBand().y1, x2: glowBand().x2, y2: glowBand().y2 }">
+                <!-- ko foreach: glow --><stop data-bind="attr: { offset: offset, 'stop-color': colour }"></stop><!-- /ko -->
+            </linearGradient>
+            <radialGradient id="twilight-cap" gradientUnits="userSpaceOnUse" cx="0" cy="0" data-bind="attr: { r: glowReach }">
+                <!-- ko foreach: radialGlow --><stop data-bind="attr: { offset: offset, 'stop-color': colour }"></stop><!-- /ko -->
+            </radialGradient>
+            <clipPath id="twilight-caps">
+                <path d="M 0 -85 A 85 85 0 0 1 0 85 Z M -180 -85 A 85 85 0 0 0 -180 85 Z"></path>
+            </clipPath>
+        </defs>
+        <g class="glow">
+            <rect x="-180" width="180" fill="url(#twilight-band)" data-bind="attr: { y: glowBand().y, height: glowBand().height }"></rect>
+            <g clip-path="url(#twilight-caps)">
+                <circle fill="url(#twilight-cap)" data-bind="attr: { r: glowReach, transform: 'translate(0 ' + glowCentreY() + ')' }"></circle>
+                <circle fill="url(#twilight-cap)" data-bind="attr: { r: glowReach, transform: 'translate(-180 ' + glowCentreY() + ')' }"></circle>
+            </g>
+        </g>
+        <g class="zeniths">
+            <line x1="-180" y1="0" x2="0" y2="0"></line>
+            <line x1="-180" y1="-45" x2="0" y2="-45"></line>
+            <line x1="-180" y1="45" x2="0" y2="45"></line>
+            <path d="M 0 -45 A 45 45 0 0 1 0 45 M -180 -45 A 45 45 0 0 0 -180 45"></path>
+        </g>
+        <path class="outline" d="M -180 -85 L 0 -85 A 85 85 0 0 1 0 85 L -180 85 A 85 85 0 0 1 -180 -85 Z"></path>
+        <!-- ko foreach: ticks -->
+        <line class="outline" data-bind="attr: { x1: x, x2: x, y1: -85, y2: long ? -79 : -82 }"></line>
+        <line class="outline" data-bind="attr: { x1: x, x2: x, y1: 85, y2: long ? 79 : 82 }"></line>
+        <text class="tick" data-bind="attr: { x: x, y: 92 }, text: label"></text>
+        <!-- /ko -->
+        <!-- ko foreach: ends -->
+        <text class="end" data-bind="attr: { x: x, y: -89 }, text: label"></text>
+        <!-- /ko -->
+        <!-- ko if: figures -->
+        <g class="figures">
+            <!-- ko foreach: pieces --><line data-bind="attr: { x1: x1, y1: y1, x2: x2, y2: y2 }"><title data-bind="text: name"></title></line><!-- /ko -->
+        </g>
+        <!-- ko if: names -->
+        <!-- ko foreach: figureNames --><text class="figure-name" data-bind="attr: { x: x, y: y }, text: name"></text><!-- /ko -->
+        <!-- /ko -->
+        <!-- /ko -->
+        <g class="moon">
+            <!-- ko foreach: moonPaths --><polyline data-bind="attr: { points: $data }"></polyline><!-- /ko -->
+            <!-- ko foreach: moonMarks -->
+            <circle data-bind="attr: { cx: x, cy: y, r: first ? 2.4 : 1 }, css: { first: first }"></circle>
+            <text class="moon-hour" data-bind="attr: { x: x + 3, y: y - 2 }, text: label"></text>
+            <!-- /ko -->
+        </g>
+        <!-- ko foreach: bodies -->
+        <g class="body" data-bind="css: { planned: planned, planet: !star }, attr: { transform: 'translate(' + x + ' ' + y + ')' }">
+            <title data-bind="text: title"></title>
+            <!-- ko if: star -->
+            <path data-bind="attr: { d: planned ? 'M -2.4 0 H 2.4 M 0 -2.4 V 2.4' : 'M -1.5 0 H 1.5 M 0 -1.5 V 1.5' }"></path>
+            <!-- /ko -->
+            <!-- ko ifnot: star --><rect x="-1.4" y="-1.4" width="2.8" height="2.8"></rect><!-- /ko -->
+            <!-- ko if: $parent.names --><text x="2.6" y="1.2" data-bind="text: name"></text><!-- /ko -->
+        </g>
+        <!-- /ko -->
+    </svg>
+    <table class="fields state-values twilight-key">
+        <tbody>
+        <tr><th>Across</th><td>The zeniths of the observers at sunset or sunrise, south to north; ticks at their latitudes</td></tr>
+        <tr><th>Up</th><td data-bind="text: chart().rising ? 'The Sun' : 'Opposite the Sun'"></td></tr>
+        <tr><th>Middle line</th><td>The zeniths</td></tr>
+        <tr><th>From the middle line</th><td>90° less the altitude for that column's observer; lines at 45°, the edge at 5°</td></tr>
+        <tr><th>Caps</th><td>The planispheres of the observers at the ends</td></tr>
+        <tr><th>Moon</th><td>Its path through the date, UTC: a ring at 0h, a dot every 6 hours</td></tr>
+        </tbody>
+    </table>
+    <!-- /ko -->
+</main>
+
 <main class="single sky" data-bind="visible: view() === 'sky', with: sky">
     <div class="actions">
         <h2>Sky</h2>
@@ -677,13 +764,22 @@
     <p data-bind="text: nowText"></p>
     <div class="scroll" data-bind="visible: pairs().length">
         <table class="records">
-            <thead><tr><th>Body</th><th class="number">Distance</th><th>Limb</th><th class="number">Moon alt.</th>
-                <th class="number">Body alt.</th><th class="number">0.1′ is</th><th></th></tr></thead>
+            <thead><tr><th>Body</th><th class="number">Distance</th><th>Limb</th><th colspan="2">From the Moon</th>
+                <th class="number">Moon alt.</th><th class="number">Body alt.</th><th class="number">0.1′ is</th><th></th></tr></thead>
             <tbody data-bind="foreach: pairs">
             <tr>
                 <td data-bind="text: name"></td>
                 <td class="number" data-bind="text: NaviAlmanac.dm(distance)"></td>
                 <td data-bind="text: farLimb ? 'Far' : 'Near'"></td>
+                <td class="clock-face">
+                    <svg viewBox="-10 -10 20 20" width="22" height="22">
+                        <circle r="9"></circle>
+                        <line class="twelve" x1="0" y1="-9" x2="0" y2="-6.5"></line>
+                        <circle class="moon" r="2"></circle>
+                        <line class="hand" x1="0" y1="0" data-bind="attr: { x2: (7.5 * Math.sin(clock * Math.PI / 180)).toFixed(2), y2: (-7.5 * Math.cos(clock * Math.PI / 180)).toFixed(2) }"></line>
+                    </svg>
+                </td>
+                <td data-bind="text: hour + ' o’clock'"></td>
                 <td class="number" data-bind="text: moonAltitude.toFixed(0) + '°'"></td>
                 <td class="number" data-bind="text: bodyAltitude.toFixed(0) + '°'"></td>
                 <td class="number" data-bind="text: tenthSeconds < 0 ? '-' : tenthSeconds.toFixed(0) + ' s'"></td>

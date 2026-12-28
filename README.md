@@ -42,12 +42,15 @@ little goes over the WiFi, and the page stays small.
 - **Sky:** the planisphere, large (`/api/sky`): the bodies above the sea horizon as the device places them, the
   asterisms, the plan's bodies standing out; the plan's time and place, stepped by the hour or ten minutes, or
   another place. A body marked goes into the plan or out of it, as Enter does on the device's planisphere.
+- **Twilight:** the twilight sky, the planisausage, large (`/api/twilight`): the chart of a date's sunset or sunrise
+  for anyone in twilight, placed by the device's own code, the stars and figures named; back and on by sunrises and
+  sunsets in turn.
 - **Plan:** the observation plan (`/api/plan`), changed with the device's own choices: a new plan for now at the
   origin, for another time and place, or of bodies only; a body added by name (`/api/bodies`) or taken out; a
   waypoint chosen by name (`/api/waypoints`); the plan cleared. The device makes each change.
 - **Time:** every time sight (`/api/times`), the watch's time, the time the sky gave and the watch's error, and the
-  watch's rate as the device fits it; the lunar plan (`/api/lunar`), the pairs worth a distance now at the origin put
-  in and taken out; the eclipses of Jupiter's moons (`/api/eclipses`), earlier and later.
+  watch's rate as the device fits it; the lunar plan (`/api/lunar`), the pairs worth a distance now at the origin, each
+  with where the body is from the Moon on a clock's face, 12 towards the zenith, put in and taken out; the eclipses of Jupiter's moons (`/api/eclipses`), earlier and later.
 - **Almanac:** the day at the origin (`/api/day`), its twilights, the Sun's and the Moon's risings, passages and
   settings, its light as a line, now set to an event's time and the sights planned then; a body now (`/api/almanac`),
   GHA, declination, right ascension and where it stands from the origin, or its GHA and declination on each hour of a

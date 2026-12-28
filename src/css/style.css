@@ -1,8 +1,8 @@
 /* Large and plain: read at the chart table, in a moving boat, by eyes that may be tired or without glasses */
 body { margin: 0; font: 18px/1.45 system-ui, sans-serif; background: #101418; color: #e8edf2; }
-header { display: flex; align-items: center; gap: 1em; padding: 0.6em 1em; background: #1b232b; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em 1em; padding: 0.6em 1em; background: #1b232b; }
 header h1 { margin: 0; font-size: 1.4em; }
-header .status { flex: 1; color: #a9b6c2; }
+header .status { flex: 1; min-width: 12em; color: #a9b6c2; }
 /* Now and the origin, in sight while the view scrolls */
 .context { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4em 2em;
     padding: 0.35em 1em; background: #141b21; border-bottom: 1px solid #33404c; font-variant-numeric: tabular-nums; }
@@ -59,7 +59,8 @@ body.night .checking { color: #ff4a3a; }
 body.night .damaged, body.night .problems li, body.night tr.bad td { color: #ff4a3a; text-decoration: underline; }
 
 /* The views: Files, the deviation card, the licences */
-nav { display: flex; gap: 0.4em; }
+nav { display: flex; flex-wrap: wrap; gap: 0.4em; }
+nav button { white-space: nowrap; }
 nav button.current { background: #3a4b5c; border-color: #8aa0b4; }
 main.single { display: block; max-width: 70em; }
 .status-line { color: #a9b6c2; }
@@ -179,3 +180,46 @@ form.network.place input { width: 7em; }
 .day-marks span.moon { background: #d0d0d0; }
 td.moons { font-family: "JetBrains Mono", monospace; white-space: pre; }
 body.night .light-day, body.night .light-civil, body.night .light-nautical { filter: grayscale(1) brightness(0.5); }
+
+/* The twilight sky: the chart in its own degrees, as wide as the view */
+.twilight-chart { width: 100%; max-height: 80vh; background: #000; display: block; }
+.twilight-chart .outline { fill: none; stroke: #8a8a8a; stroke-width: 0.5; }
+.twilight-chart .zeniths line, .twilight-chart .zeniths path { fill: none; stroke: #3a4048; stroke-width: 0.4; }
+.twilight-chart .figures line { stroke: #7a8cb4; stroke-width: 0.45; }
+.twilight-chart .figure-name { fill: #6a7a9c; font-size: 3px; font-style: italic; text-anchor: middle; }
+.twilight-chart .body path { stroke: #fff; stroke-width: 0.6; }
+.twilight-chart .body rect { fill: #fff; }
+.twilight-chart .body text { fill: #c8d0d8; font-size: 2.8px; }
+.twilight-chart .body.planned path { stroke: #3ad05a; stroke-width: 0.8; }
+.twilight-chart .body.planned rect { fill: #3ad05a; }
+.twilight-chart .body.planned text { fill: #3ad05a; }
+.twilight-chart .moon polyline { fill: none; stroke: #b8b8b8; stroke-width: 0.5; }
+.twilight-chart .moon circle { fill: #b8b8b8; }
+.twilight-chart .moon circle.first { fill: none; stroke: #b8b8b8; stroke-width: 0.5; }
+.twilight-chart .moon-hour { fill: #b8b8b8; font-size: 2.6px; }
+.twilight-chart .tick { fill: #8a8a8a; font-size: 3px; text-anchor: middle; }
+.twilight-chart .end { fill: #a9b6c2; font-size: 3.2px; text-anchor: middle; }
+.twilight-key td { max-width: 60em; }
+body.night .twilight-chart .outline { stroke: #5a120c; }
+body.night .twilight-chart .zeniths line, body.night .twilight-chart .zeniths path { stroke: #2a0806; }
+body.night .twilight-chart .figures line { stroke: #6a140e; }
+body.night .twilight-chart .figure-name, body.night .twilight-chart .tick, body.night .twilight-chart .end,
+body.night .twilight-chart .moon-hour, body.night .twilight-chart .body text { fill: #8a1a12; }
+body.night .twilight-chart .body path { stroke: #ff4a3a; }
+body.night .twilight-chart .body rect, body.night .twilight-chart .moon circle { fill: #ff4a3a; }
+body.night .twilight-chart .moon polyline, body.night .twilight-chart .moon circle.first { stroke: #ff4a3a; }
+body.night .twilight-chart .body.planned path { stroke: #ffb0a0; }
+body.night .twilight-chart .body.planned rect { fill: #ffb0a0; }
+body.night .twilight-chart .glow { opacity: 0.5; }
+
+/* A lunar pair's clock: facing the Moon, 12 towards the zenith, the hand to the body */
+td.clock-face { padding-right: 0; }
+td.clock-face svg { display: block; }
+td.clock-face circle { fill: none; stroke: #6a7682; stroke-width: 1; }
+td.clock-face circle.moon { fill: #c8d0d8; stroke: none; }
+td.clock-face line.twelve { stroke: #6a7682; stroke-width: 1.2; }
+td.clock-face line.hand { stroke: #e8e8e8; stroke-width: 1.6; stroke-linecap: round; }
+body.night td.clock-face circle { stroke: #5a120c; }
+body.night td.clock-face circle.moon { fill: #8a1a12; }
+body.night td.clock-face line.twelve { stroke: #5a120c; }
+body.night td.clock-face line.hand { stroke: #ff4a3a; }

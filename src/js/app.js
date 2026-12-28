@@ -89,7 +89,7 @@
 
         // The views: the files, the device's state, the voyage, the sky, the plan, the time log, the deviation card, the
         // device's log, the licences, the WiFi
-        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "waypoints", title: "Waypoints" }, { key: "routes", title: "Routes" }, { key: "calculate", title: "Calculate" }, { key: "almanac", title: "Almanac" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" },
+        self.views = [{ key: "files", title: "Files" }, { key: "state", title: "State" }, { key: "waypoints", title: "Waypoints" }, { key: "routes", title: "Routes" }, { key: "calculate", title: "Calculate" }, { key: "almanac", title: "Almanac" }, { key: "voyage", title: "Voyage" }, { key: "sky", title: "Sky" }, { key: "twilight", title: "Twilight" },
             { key: "plan", title: "Plan" },
             { key: "times", title: "Time" }, { key: "deviation", title: "Deviation card" },
             { key: "log", title: "Device log" }, { key: "licences", title: "Licences" }, { key: "wifi", title: "WiFi" }];
@@ -106,6 +106,7 @@
         self.calculate = new NaviCalculate.Model();
         self.almanac = new NaviAlmanac.Model();
         self.skyTime = new NaviSkyTime.Model();
+        self.twilight = new NaviTwilight.Model();
 
         // Now, the origin and the battery, in sight on every view. When now or the origin changes, the sky read for the
         // old one is read again when next shown; the other views read theirs each time they are shown
@@ -172,6 +173,10 @@
 
             if (view.key === "times" && !self.skyTime.busy()) {
                 self.skyTime.load();
+            }
+
+            if (view.key === "twilight" && !self.twilight.chart() && !self.twilight.busy()) {
+                self.twilight.load();
             }
 
             if (view.key === "calculate" && !self.calculate.busy()) {
