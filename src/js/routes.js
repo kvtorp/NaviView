@@ -23,6 +23,7 @@ const NaviRoutes = (function () {
         self.waypointName = ko.observable("");
         self.latitude = ko.observable("");
         self.longitude = ko.observable("");
+        NaviWaypoints.splitPairs(self.latitude, self.longitude);
         self.longest = ko.observable("100");
 
         self.selected = ko.pureComputed(function () {

@@ -1,8 +1,9 @@
 /*
- * Origin, destination and the waypoints (/api/places, /api/waypoints, /api/collections, /api/collection; the user,
- * 2026-12-28): the places set from a position typed, the fix, a waypoint or a place of a collection, or cleared; the
- * navigator's waypoints added, changed and deleted; the collections browsed and searched. Every place with a link to
- * Google Maps, which needs the internet. Each change is made by the device, which answers with what then is.
+ * Origin, destination and the waypoints (/api/places, /api/waypoints, /api/collections, /api/charted, /api/nearby;
+ * the user, 2026-12-28): the places set from a position typed, the fix, a waypoint or a place of a collection, or
+ * cleared; the navigator's waypoints added, changed (the device deletes the old one and adds a new one) and deleted;
+ * the collections found as the device finds them, by name or number, or nearby. Every place with a link to Google
+ * Maps, which needs the internet. Each change is made by the device, which answers with what then is.
  */
 
 const NaviWaypoints = (function () {
@@ -84,6 +85,26 @@ const NaviWaypoints = (function () {
         return sign * (parts[0] + (parts[1] || 0) / 60 + (parts[2] || 0) / 3600);
     }
 
+    /*
+     * A position pasted whole into a latitude box, as Google Maps copies it, "36.1408, -5.3536":
+     * split into the latitude and the longitude. Both with a decimal point, so that "36,5" stays a decimal comma
+     */
+    const PAIR = /^\s*([-+]?\d+\.\d+)\s*,\s*([-+]?\d+\.\d+)\s*$/;
+
+    function splitPairs(latitude, longitude) {
+        function split(text) {
+            const pair = PAIR.exec(String(text));
+
+            if (pair) {
+                latitude(pair[1]);
+                longitude(pair[2]);
+            }
+        }
+
+        latitude.subscribe(split);
+        longitude.subscribe(split);
+    }
+
     function decorate(place) {
         place.position = position(place.latitude, place.longitude);
         place.map = mapLink(place.latitude, place.longitude);
@@ -99,6 +120,7 @@ const NaviWaypoints = (function () {
         self.placeWhich = ko.observable("origin");
         self.placeLatitude = ko.observable("");
         self.placeLongitude = ko.observable("");
+        splitPairs(self.placeLatitude, self.placeLongitude);
 
         self.waypoints = ko.observableArray([]);
         self.filter = ko.observable("");
@@ -106,13 +128,19 @@ const NaviWaypoints = (function () {
         self.name = ko.observable("");
         self.latitude = ko.observable("");
         self.longitude = ko.observable("");
+        splitPairs(self.latitude, self.longitude);
         self.saveName = ko.observable("");
 
         self.collections = ko.observableArray([]);
-        self.collectionNumber = ko.observable(null);
         self.find = ko.observable("");
-        self.found = ko.observable(null);
-        self.collectionNumber.subscribe(function () { self.found(null); });
+        self.charted = ko.observable(null);
+
+        self.around = ko.observable("origin");
+        self.aroundLatitude = ko.observable("");
+        self.aroundLongitude = ko.observable("");
+        splitPairs(self.aroundLatitude, self.aroundLongitude);
+        self.only = ko.observable("all");
+        self.nearby = ko.observable(null);
 
         // Origin, destination and fix, each with its position and link, or not set
         self.placeRows = ko.pureComputed(function () {
@@ -142,25 +170,56 @@ const NaviWaypoints = (function () {
             });
         });
 
-        self.collection = ko.pureComputed(function () {
-            const number = self.collectionNumber();
-            return self.collections().filter(function (c) { return c.c === number; })[0] || null;
+        // The kinds Nearby lists alone: every kind, the navigator's own, each collection on the card
+        self.kinds = ko.pureComputed(function () {
+            return [{ value: "all", title: "Every kind" }, { value: "own", title: "My waypoints" }].concat(
+                self.collections().map(function (c) { return { value: String(c.c), title: c.title }; }));
         });
 
-        self.foundPlaces = ko.pureComputed(function () {
-            const found = self.found();
-            return found ? found.places.map(decorate) : [];
-        });
-
-        self.pageText = ko.pureComputed(function () {
-            const found = self.found();
-
-            if (!found || found.searched) {
-                return found ? found.places.length + " found" : "";
+        function titleOf(kind) {
+            if (kind === "own") {
+                return "Mine";
             }
 
-            return found.places.length ? (found.from + 1) + " to " + (found.from + found.places.length) + " of " +
-                found.count : "None";
+            const found = self.collections().filter(function (c) { return String(c.c) === kind; })[0];
+            return found ? found.title : kind;
+        }
+
+        function placeRow(place) {
+            decorate(place);
+            place.kindTitle = titleOf(place.kind);
+            place.own = place.kind === "own";
+            place.distanceText = place.distance === null ? "" : place.distance < 99.95 ? place.distance.toFixed(1) :
+                place.distance.toFixed(0);
+            return place;
+        }
+
+        self.chartedPlaces = ko.pureComputed(function () {
+            const found = self.charted();
+            return found ? found.map(placeRow) : [];
+        });
+
+        self.nearbyPlaces = ko.pureComputed(function () {
+            const found = self.nearby();
+            return found ? found.places.map(placeRow) : [];
+        });
+
+        // The cell looked at: its hash, its side, how many it lists and how many of them are shown
+        self.nearbyText = ko.pureComputed(function () {
+            const found = self.nearby();
+
+            if (!found) {
+                return "";
+            }
+
+            if (found.level < 1) {
+                return "Nothing near";
+            }
+
+            const side = found.cell < 1 ? found.cell.toFixed(1) : found.cell.toFixed(0);
+            const listed = found.count > found.places.length ? found.places.length + " nearest of " + found.count :
+                found.count + "";
+            return "Cell " + found.hash + ", about " + side + " nm across: " + listed;
         });
 
         function failed(problem) {
@@ -185,10 +244,6 @@ const NaviWaypoints = (function () {
                         c.title = TITLES[c.label] || c.label;
                         return c;
                     }));
-
-                    if (self.collectionNumber() === null && self.collections().length) {
-                        self.collectionNumber(self.collections()[0].c);
-                    }
 
                     self.status("");
                 }).catch(function (problem) {
@@ -236,10 +291,12 @@ const NaviWaypoints = (function () {
             };
         };
 
-        self.collectionTo = function (which) {
+        // A place found, a collection's or one of the navigator's own
+        self.foundTo = function (which) {
             return function (place) {
-                changePlace("which=" + which + "&from=collection&c=" + self.collectionNumber() + "&slot=" + place.slot,
-                    "The " + which + " set to " + place.name);
+                const from = place.own ? "from=waypoint&number=" + place.number :
+                    "from=collection&c=" + place.kind + "&slot=" + place.slot;
+                changePlace("which=" + which + "&" + from, "The " + which + " set to " + place.name);
             };
         };
 
@@ -314,42 +371,65 @@ const NaviWaypoints = (function () {
         };
 
         self.copy = function (place) {
-            changeWaypoints("do=copy&c=" + self.collectionNumber() + "&slot=" + place.slot,
+            changeWaypoints("do=copy&c=" + place.kind + "&slot=" + place.slot,
                 place.name + " copied to the waypoints");
         };
 
-        function readCollection(query, searched) {
+        self.search = function () {
+            const typed = self.find().trim();
+
+            if (!typed) {
+                self.status("A name or a number, or its start");
+                return;
+            }
+
             self.busy(true);
-            return readJson("/api/collection?c=" + self.collectionNumber() + "&" + query).then(function (found) {
-                found.searched = searched;
-                self.found(found);
+            readJson("/api/charted?find=" + encodeURIComponent(typed)).then(function (found) {
+                self.charted(found);
+                self.status(found.length ? "" : "None found");
+            }).catch(failed).then(done);
+        };
+
+        function look(level) {
+            let query = "around=" + self.around() + "&only=" + self.only() + "&level=" + level;
+
+            if (self.around() === "typed") {
+                const latitude = parseAngle(self.aroundLatitude());
+                const longitude = parseAngle(self.aroundLongitude());
+
+                if (isNaN(latitude) || isNaN(longitude)) {
+                    self.status("A latitude and a longitude, as 36 08.4 N and 5 21.0 W");
+                    return;
+                }
+
+                query += "&lat=" + latitude + "&lon=" + longitude;
+            }
+
+            self.busy(true);
+            readJson("/api/nearby?" + query).then(function (found) {
+                self.nearby(found);
                 self.status("");
             }).catch(failed).then(done);
         }
 
-        self.search = function () {
-            if (self.find().trim()) {
-                readCollection("find=" + encodeURIComponent(self.find().trim()), true);
-            } else {
-                readCollection("from=0&count=200", false);
-            }
+        self.lookAround = function () {
+            look(0);
         };
 
-        self.page = function (step) {
-            return function () {
-                const found = self.found();
-                const from = Math.max(0, Math.min(found.count - 1, found.from + step));
-                readCollection("from=" + from + "&count=200", false);
-            };
+        self.closer = function () {
+            look(self.nearby().level + 1);
         };
 
-        self.canPage = function (step) {
-            const found = self.found();
-            return !!found && !found.searched && (step < 0 ? found.from > 0 : found.from + found.places.length <
-                found.count);
+        self.wider = function () {
+            look(self.nearby().level - 1);
+        };
+
+        self.canZoom = function (step) {
+            const found = self.nearby();
+            return !!found && found.level >= 1 && (step > 0 ? found.level < found.deepest : found.level > 1);
         };
     }
 
     return { Model: Model, position: position, mapLink: mapLink, parseAngle: parseAngle, readJson: readJson,
-        post: post, decorate: decorate };
+        post: post, decorate: decorate, splitPairs: splitPairs };
 })();

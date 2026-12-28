@@ -23,9 +23,11 @@ little goes over the WiFi, and the page stays small.
   the compass heading at 15 degrees and the table to steer by, the curve round the compass with the observations
   behind it, the coefficients and the fit. Printable, black on white, as a card for the chart table.
 - **Waypoints:** origin, destination and fix (`/api/places`), set typed, from the fix, a waypoint or a place of a
-  collection, or cleared; the navigator's waypoints (`/api/waypoints`), added, changed, deleted, the fix or the origin
-  saved; the background collections (`/api/collections`, `/api/collection`), listed by pages or found by name. Every
-  place with a link to Google Maps.
+  collection, or cleared; the navigator's waypoints (`/api/waypoints`), added, changed (the old one deleted and a new
+  one added), deleted, the fix or the origin saved; the background collections (`/api/collections`), found as on the
+  device, by name or number (`/api/charted`) or near the origin, the destination or a position (`/api/nearby`). Every
+  place with a link to Google Maps. A position copied from Google Maps, "36.1408, -5.3536", pasted into a latitude box
+  fills both boxes.
 - **Routes:** every route (`/api/routes`), its points and legs by rhumb line and great circle; made, deleted, points put
   in and taken out, a leg split, followed, the next leg, stopped.
 - **Voyage:** the result log (`/api/voyage`), every calculation in the order made, on a Mercator chart fitted to the

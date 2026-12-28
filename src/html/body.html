@@ -360,29 +360,62 @@
         </table>
     </div>
 
-    <h3>Background</h3>
+    <h3>Charted</h3>
     <p data-bind="visible: !collections().length">No collections on the card.</p>
     <form class="network place" data-bind="visible: collections().length, submit: search">
-        <select data-bind="options: collections, optionsText: function (c) { return c.title + ', ' + c.count; },
-            optionsValue: 'c', value: collectionNumber"></select>
-        <label>Name begins <input data-bind="textInput: find, disable: collection() &amp;&amp; !collection().named"></label>
-        <button type="submit" data-bind="disable: busy, text: find().trim() ? 'Find' : 'List'"></button>
-        <button type="button" data-bind="click: page(-200), enable: canPage(-1) &amp;&amp; !busy()">Before</button>
-        <button type="button" data-bind="click: page(200), enable: canPage(1) &amp;&amp; !busy()">After</button>
-        <span data-bind="text: pageText"></span>
+        <label>Name or number begins <input data-bind="textInput: find" placeholder="Tarifa"></label>
+        <button type="submit" data-bind="disable: busy">Find</button>
     </form>
-    <div class="scroll" data-bind="visible: foundPlaces().length">
+    <div class="scroll" data-bind="visible: chartedPlaces().length">
         <table class="records">
-            <thead><tr><th>Name</th><th>Description</th><th>Position</th><th></th><th></th></tr></thead>
-            <tbody data-bind="foreach: foundPlaces">
+            <thead><tr><th></th><th>Name</th><th>Description</th><th>Position</th><th></th><th></th></tr></thead>
+            <tbody data-bind="foreach: chartedPlaces">
                 <tr>
+                    <td data-bind="text: kindTitle"></td>
                     <td data-bind="text: name"></td><td data-bind="text: description"></td>
                     <td data-bind="text: position"></td>
                     <td><a target="_blank" rel="noopener" data-bind="attr: { href: map }">Map</a></td>
                     <td>
-                        <button data-bind="click: $parent.collectionTo('origin'), disable: $parent.busy">Origin</button>
-                        <button data-bind="click: $parent.collectionTo('destination'), disable: $parent.busy">Destination</button>
-                        <button data-bind="click: $parent.copy, disable: $parent.busy">Copy to mine</button>
+                        <button data-bind="click: $parent.foundTo('origin'), disable: $parent.busy">Origin</button>
+                        <button data-bind="click: $parent.foundTo('destination'), disable: $parent.busy">Destination</button>
+                        <button data-bind="click: $parent.copy, visible: !own, disable: $parent.busy">Copy to mine</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>Nearby</h3>
+    <form class="network place" data-bind="submit: lookAround">
+        <select data-bind="value: around">
+            <option value="origin">Around the origin</option>
+            <option value="destination">Around the destination</option>
+            <option value="typed">Around a position</option>
+        </select>
+        <!-- ko if: around() === 'typed' -->
+        <label>Latitude <input data-bind="textInput: aroundLatitude" placeholder="36 08.4 N"></label>
+        <label>Longitude <input data-bind="textInput: aroundLongitude" placeholder="5 21.0 W"></label>
+        <!-- /ko -->
+        <select data-bind="options: kinds, optionsText: 'title', optionsValue: 'value', value: only"></select>
+        <button type="submit" data-bind="disable: busy">Look</button>
+        <button type="button" data-bind="click: closer, enable: canZoom(1) &amp;&amp; !busy()">Closer</button>
+        <button type="button" data-bind="click: wider, enable: canZoom(-1) &amp;&amp; !busy()">Wider</button>
+        <span data-bind="text: nearbyText"></span>
+    </form>
+    <div class="scroll" data-bind="visible: nearbyPlaces().length">
+        <table class="records">
+            <thead><tr><th></th><th>Name</th><th>Description</th><th>Position</th><th>nm</th><th></th><th></th></tr></thead>
+            <tbody data-bind="foreach: nearbyPlaces">
+                <tr>
+                    <td data-bind="text: kindTitle"></td>
+                    <td data-bind="text: name"></td><td data-bind="text: description"></td>
+                    <td data-bind="text: position"></td>
+                    <td class="number" data-bind="text: distanceText"></td>
+                    <td><a target="_blank" rel="noopener" data-bind="attr: { href: map }">Map</a></td>
+                    <td>
+                        <button data-bind="click: $parent.foundTo('origin'), disable: $parent.busy">Origin</button>
+                        <button data-bind="click: $parent.foundTo('destination'), disable: $parent.busy">Destination</button>
+                        <button data-bind="click: $parent.copy, visible: !own, disable: $parent.busy">Copy to mine</button>
                     </td>
                 </tr>
             </tbody>
